@@ -25,15 +25,16 @@
         <span class="studio-pill">STUDIO</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#modes">4 Modes</a>
-        <a href="#styles">40 Styles</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#faq">FAQ</a>
-        <a href="legal.html">Legal</a>
+        <a href="#modes" data-i18n="navModes">4 Modes</a>
+        <a href="#gallery" data-i18n="navGallery">Gallery</a>
+        <a href="#styles" data-i18n="navStyles">40 Styles</a>
+        <a href="#pricing" data-i18n="navPricing">Pricing</a>
+        <a href="legal.html" data-i18n="navLegal">Legal</a>
       </nav>
       <div class="nav-actions">
-        <a href="studio.html#upgrade" class="btn">Activate Pro</a>
-        <a href="studio.html" class="btn btn-primary">Open Studio</a>
+        <button id="langToggleBtn" class="lang-toggle" title="Switch English / Georgian">ქარ</button>
+        <a href="studio.html#upgrade" class="btn" data-i18n="navActivate">Activate Pro</a>
+        <a href="studio.html" class="btn btn-primary" data-i18n="navOpen">Open Studio</a>
       </div>
     </div>
   </header>
@@ -43,31 +44,39 @@
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div>
-        <div class="eyebrow">✦ Browser + Windows &amp; macOS Studio · Runs 100% Locally</div>
-        <h1>Turn motion into <span class="grad-text">cinema-grade music.</span></h1>
-        <p class="hero-sub">
+        <div class="eyebrow" data-i18n="eyebrow">✦ Browser + Windows &amp; macOS Studio · Runs 100% Locally</div>
+        <h1 data-i18n-html="heroTitle">Turn motion into <span class="grad-text">cinema-grade music.</span></h1>
+        <p class="hero-sub" data-i18n="heroSub">
           Place luminous playheads over any video, painting, chess game, live phone camera, or subway map — and compose instantly with 14 real studio multi-sampled instruments &amp; 40 curated styles.
         </p>
         <div class="hero-cta">
-          <a href="studio.html" class="btn btn-primary btn-lg">Launch Studio Free →</a>
-          <a href="#pricing" class="btn btn-lg">View Pro &amp; Desktop</a>
+          <a href="studio.html" class="btn btn-primary btn-lg" data-i18n="ctaLaunch">Launch Studio Free →</a>
+          <a href="#pricing" class="btn btn-lg" data-i18n="ctaPricing">View Pro &amp; Desktop</a>
         </div>
         <div class="hero-stats">
-          <span><strong>4</strong> Generative Modes</span>
-          <span><strong>40</strong> Signature Styles</span>
-          <span><strong>14</strong> Real Studio Instruments</span>
+          <span><strong>4</strong> <span data-i18n="statModes">Generative Modes</span></span>
+          <span><strong>40</strong> <span data-i18n="statStyles">Signature Styles</span></span>
+          <span><strong>14</strong> <span data-i18n="statInst">Real Studio Instruments</span></span>
           <span><strong>MP4 · WAV · MIDI</strong> Export</span>
         </div>
       </div>
 
-      <!-- Interactive Generative Hero Preview Canvas -->
+      <!-- Interactive Generative Hero Preview Canvas with Live Multi-Sampled Audio -->
       <div class="hero-stage">
         <div class="hero-canvas-wrap">
           <canvas id="heroCanvas" width="760" height="475"></canvas>
         </div>
         <div class="hero-stage-bar">
-          <span><span class="live-dot"></span>Real-time optical motion-to-MIDI engine</span>
-          <span>16:9 · 9:16 Reels · 1:1 Square</span>
+          <div class="hero-audio-controls">
+            <button id="heroSoundBtn" class="hero-sound-btn" type="button">
+              <span id="heroSoundLabel">▶ Listen Live</span>
+            </button>
+            <button class="hero-style-pill active" data-hstyle="berlin">Berlin Felt</button>
+            <button class="hero-style-pill" data-hstyle="tbilisi">Tbilisi Silence</button>
+            <button class="hero-style-pill" data-hstyle="marimba">Phasing Marimba</button>
+            <button class="hero-style-pill" data-hstyle="lofi">Tokyo Lofi</button>
+          </div>
+          <span><span class="live-dot"></span>16:9 · 9:16 · 1:1</span>
         </div>
       </div>
     </div>
@@ -77,8 +86,8 @@
   <section class="section" id="modes">
     <div class="container">
       <div class="section-head">
-        <h2>Four complete audio-visual instruments in one studio</h2>
-        <p>Built for film composers, visual artists, Reels/TikTok creators, and electronic producers.</p>
+        <h2 data-i18n="modesHeading">Four complete audio-visual instruments in one studio</h2>
+        <p data-i18n="modesSub">Built for film composers, visual artists, Reels/TikTok creators, and electronic producers.</p>
       </div>
       <div class="grid-4">
         <article class="feature-card">
@@ -130,12 +139,23 @@
     </div>
   </section>
 
+  <!-- Curated Interactive Creations Gallery (1-Click Open in Studio) -->
+  <section class="section" id="gallery">
+    <div class="container">
+      <div class="section-head">
+        <h2 data-i18n="galleryHeading">Try a live studio composition in 1 click</h2>
+        <p data-i18n="gallerySub">Every card opens the exact harmony, camera grade, and playhead setup straight inside the Studio.</p>
+      </div>
+      <div class="gallery-grid" id="featuredGallery"></div>
+    </div>
+  </section>
+
   <!-- 40 Signature Styles & 14 Real Studio Instruments -->
   <section class="section" id="styles">
     <div class="container">
       <div class="section-head">
-        <h2>40 Signature Styles · 14 Studio Instruments</h2>
-        <p>Reshape harmony, scale, BPM-synced stereo delay, concert hall reverb, film grade, and multi-track instrumentation in a single click.</p>
+        <h2 data-i18n="stylesHeading">40 Signature Styles · 14 Studio Instruments</h2>
+        <p data-i18n="stylesSub">Reshape harmony, scale, BPM-synced stereo delay, concert hall reverb, film grade, and multi-track instrumentation in a single click.</p>
       </div>
 
       <div class="genre-cloud">
@@ -171,8 +191,8 @@
   <section class="section" id="pricing">
     <div class="container">
       <div class="section-head">
-        <h2>Simple, creator-friendly pricing</h2>
-        <p>Start free in your browser with zero sign-up. Upgrade anytime for clean 1080p exports, WAV, MIDI &amp; Desktop Studio.</p>
+        <h2 data-i18n="pricingHeading">Simple, creator-friendly pricing</h2>
+        <p data-i18n="pricingSub">Start free in your browser with zero sign-up. Upgrade anytime for clean 1080p exports, WAV, MIDI &amp; Desktop Studio.</p>
       </div>
 
       <div class="billing-toggle-wrap">
@@ -183,7 +203,6 @@
       </div>
 
       <div class="pricing-grid">
-        <!-- Free Plan -->
         <div class="price-card">
           <h3>Free Studio</h3>
           <p class="price-desc">Everything you need to explore generative music in your browser.</p>
@@ -195,14 +214,13 @@
             <li>All 4 Studio Modes (Video, Artwork, Chess, Metro)</li>
             <li>10 curated Signature Styles across all 7 genres</li>
             <li>All 14 real multi-sampled studio instruments</li>
-            <li>Up to 2 simultaneous Video Playheads</li>
+            <li>Up to 2 simultaneous Video Playheads + Shareable Links</li>
             <li>Video export (with subtle studio watermark)</li>
             <li class="muted-li">Lossless WAV &amp; Multi-track MIDI export (Pro)</li>
           </ul>
           <a href="studio.html" class="btn btn-lg" style="width:100%;">Start Creating Free</a>
         </div>
 
-        <!-- Pro Plan -->
         <div class="price-card featured">
           <span class="popular-badge">Most Popular</span>
           <h3>Studio Pro</h3>
@@ -216,13 +234,12 @@
             <li><strong>Watermark-free</strong> 1080p MP4/WebM &amp; 1x Loop export</li>
             <li><strong>Lossless 16-bit Stereo WAV</strong> audio recording</li>
             <li><strong>Multi-Track MIDI (.mid)</strong> + Live WebMIDI Out to DAW</li>
-            <li>Up to <strong>4 simultaneous playheads</strong> &amp; Radar sweeps</li>
+            <li>Up to <strong>4 simultaneous playheads</strong> &amp; unlimited Cloud Patches</li>
             <li>100% Commercial rights to everything you compose</li>
           </ul>
           <button id="buyProBtn" class="btn btn-primary btn-lg" style="width:100%;">Upgrade to Studio Pro</button>
         </div>
 
-        <!-- Lifetime + Desktop -->
         <div class="price-card">
           <h3>Desktop + Pro Lifetime</h3>
           <p class="price-desc">Pay once. Own Windows &amp; macOS Desktop Studio + Web Pro forever.</p>
@@ -288,9 +305,169 @@
 
   <script src="billing-config.js"></script>
   <script src="billing.js"></script>
+  <script src="audio.js"></script>
   <script>
     (function () {
-      // Interactive Pricing Toggle & Checkout Wiring
+      // Register PWA Service Worker
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // EN / ქარ Language Switcher
+      const I18N = {
+        en: {
+          toggle: 'ქარ',
+          navModes: '4 Modes',
+          navGallery: 'Gallery',
+          navStyles: '40 Styles',
+          navPricing: 'Pricing',
+          navLegal: 'Legal',
+          navActivate: 'Activate Pro',
+          navOpen: 'Open Studio',
+          eyebrow: '✦ Browser + Windows & macOS Studio · Runs 100% Locally',
+          heroTitle: 'Turn motion into <span class="grad-text">cinema-grade music.</span>',
+          heroSub: 'Place luminous playheads over any video, painting, chess game, live phone camera, or subway map — and compose instantly with 14 real studio multi-sampled instruments & 40 curated styles.',
+          ctaLaunch: 'Launch Studio Free →',
+          ctaPricing: 'View Pro & Desktop',
+          statModes: 'Generative Modes',
+          statStyles: 'Signature Styles',
+          statInst: 'Real Studio Instruments',
+          modesHeading: 'Four complete audio-visual instruments in one studio',
+          modesSub: 'Built for film composers, visual artists, Reels/TikTok creators, and electronic producers.',
+          galleryHeading: 'Try a live studio composition in 1 click',
+          gallerySub: 'Every card opens the exact harmony, camera grade, and playhead setup straight inside the Studio.',
+          stylesHeading: '40 Signature Styles · 14 Studio Instruments',
+          stylesSub: 'Reshape harmony, scale, BPM-synced stereo delay, concert hall reverb, film grade, and multi-track instrumentation in a single click.',
+          pricingHeading: 'Simple, creator-friendly pricing',
+          pricingSub: 'Start free in your browser with zero sign-up. Upgrade anytime for clean 1080p exports, WAV, MIDI & Desktop Studio.',
+        },
+        ka: {
+          toggle: 'EN',
+          navModes: '4 რეჟიმი',
+          navGallery: 'გალერეა',
+          navStyles: '40 სტილი',
+          navPricing: 'ფასები',
+          navLegal: 'წესები',
+          navActivate: 'Pro აქტივაცია',
+          navOpen: 'სტუდიის გახსნა',
+          eyebrow: '✦ ბრაუზერი + Windows & macOS სტუდია · მუშაობს 100% ლოკალურად',
+          heroTitle: 'გადააქციე მოძრაობა <span class="grad-text">კინო-მუსიკად.</span>',
+          heroSub: 'განათავსე მნათობი Playhead-ები ნებისმიერ ვიდეოზე, ნახატზე, ჭადრაკის პარტიაზე, ტელეფონის კამერაზე ან მეტროს რუკაზე — და შექმენი მუსიკა 14 რეალური ინსტრუმენტითა და 40 სტილით.',
+          ctaLaunch: 'დაიწყე უფასოდ →',
+          ctaPricing: 'Pro და Desktop ვერსია',
+          statModes: 'გენერაციული რეჟიმი',
+          statStyles: 'მუსიკალური სტილი',
+          statInst: 'რეალური ინსტრუმენტი',
+          modesHeading: 'ოთხი სრული აუდიო-ვიზუალური ინსტრუმენტი ერთ სტუდიაში',
+          modesSub: 'შექმნილია კომპოზიტორებისთვის, ვიზუალური არტისტებისთვის, Reels/TikTok კრეატორებისა და პროდიუსერებისთვის.',
+          galleryHeading: 'გამოსცადე მზა კომპოზიცია 1 კლიკით',
+          gallerySub: 'თითოეული ბარათი სტუდიაში პირდაპირ გახსნის ზუსტ ჰარმონიას, ფირის ფერსა და Playhead განლაგებას.',
+          stylesHeading: '40 უნიკალური სტილი · 14 სტუდიური ინსტრუმენტი',
+          stylesSub: 'ერთი კლიკით შეცვალე ტონალობა, BPM-ზე მიბმული დილეი, დარბაზის რევერბი, ფირის ფერი და 7-ტრეკიანი ორკესტრაცია.',
+          pricingHeading: 'მარტივი და გამჭვირვალე ფასები',
+          pricingSub: 'დაიწყე უფასოდ რეგისტრაციის გარეშე. გადადი Pro-ზე სუფთა 1080p ექსპორტისთვის, WAV, MIDI და Desktop აპისთვის.',
+        },
+      };
+
+      let lang = 'en';
+      const langBtn = document.getElementById('langToggleBtn');
+      function applyLang(next) {
+        lang = next;
+        const dict = I18N[lang];
+        langBtn.textContent = dict.toggle;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.dataset.i18n;
+          if (dict[k]) el.textContent = dict[k];
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+          const k = el.dataset.i18nHtml;
+          if (dict[k]) el.innerHTML = dict[k];
+        });
+      }
+      langBtn.addEventListener('click', () => applyLang(lang === 'en' ? 'ka' : 'en'));
+
+      // Featured Creations Gallery (1-click Shareable Patch URLs & Mode Links)
+      function encodePatch(obj) {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      const FEATURED = [
+        {
+          tag: 'Video · Georgian',
+          title: 'Tbilisi Silence Study',
+          desc: 'Monochrome rain-train study in A Dorian · Whispered Choir & French Horn with deep hall space.',
+          href: 'studio.html#patch=' + encodePatch({
+            v: 2, scene: 'train', scale: 'dorian', root: 9, octave: 3, bpm: 72, quantize: 'off',
+            reverb: 0.72, delay: 0.16, tapeAir: 0.18, drone: true, drift: true, filmGrade: 'mono',
+            playheads: [
+              { shape: 'line', posX: 0.68, posY: 0.5, angle: 0, color: '#ffffff', voice: 'tapeChoir', octaveOffset: 0, mode: 'motion', sensitivity: 0.48, cooldownMs: 460, bandCount: 8 },
+              { shape: 'line', posX: 0.30, posY: 0.5, angle: 0, color: '#ffb800', voice: 'warmBrass', octaveOffset: 0, mode: 'dark', sensitivity: 0.46, cooldownMs: 520, bandCount: 6 },
+            ],
+          }),
+        },
+        {
+          tag: 'Video · Neoclassical',
+          title: 'Berlin Felt Express',
+          desc: 'Warm Kodak 35mm twilight train with intimate Grand Piano, shimmering Celesta & C Major 9th drift.',
+          href: 'studio.html#patch=' + encodePatch({
+            v: 2, scene: 'train', scale: 'major9', root: 0, octave: 3, bpm: 104, quantize: 'off',
+            reverb: 0.44, delay: 0.22, tapeAir: 0.26, drone: true, drift: true, filmGrade: 'kodak',
+            playheads: [
+              { shape: 'line', posX: 0.70, posY: 0.5, angle: 0, color: '#ff2bd6', voice: 'feltPiano', octaveOffset: 0, mode: 'motion', sensitivity: 0.56, cooldownMs: 240, bandCount: 10 },
+              { shape: 'line', posX: 0.34, posY: 0.5, angle: 0, color: '#00e5ff', voice: 'celesta', octaveOffset: 1, mode: 'motion', sensitivity: 0.48, cooldownMs: 320, bandCount: 8 },
+            ],
+          }),
+        },
+        {
+          tag: 'Video · Minimalism',
+          title: 'Nordic Waves Radar',
+          desc: 'Rotating radar sweep scanning ocean reflections into F Lydian Harp & Kalimba polyrhythms.',
+          href: 'studio.html#patch=' + encodePatch({
+            v: 2, scene: 'waves', scale: 'lydian', root: 5, octave: 3, bpm: 118, quantize: '16',
+            reverb: 0.48, delay: 0.28, tapeAir: 0.14, drone: false, drift: true, filmGrade: 'nordic',
+            playheads: [
+              { shape: 'radar', posX: 0.50, posY: 0.5, angle: 0, color: '#00e5ff', voice: 'harp', octaveOffset: 0, mode: 'bright', sensitivity: 0.56, cooldownMs: 180, bandCount: 10 },
+              { shape: 'line', posX: 0.72, posY: 0.5, angle: 0, color: '#ff2bd6', voice: 'kalimba', octaveOffset: 1, mode: 'motion', sensitivity: 0.52, cooldownMs: 220, bandCount: 8 },
+            ],
+          }),
+        },
+        {
+          tag: 'Artwork + DAW',
+          title: 'Ink Swirl 7-Track Chamber',
+          desc: '50/50 split-screen optical painting scanner synced to a 7-track Ableton MIDI arrangement.',
+          href: 'studio.html#mode=artwork',
+        },
+        {
+          tag: 'Music of Chess',
+          title: 'Firouzja vs Carlsen Jazz',
+          desc: 'Eb Major vs G Major chess piece jazz chords, scrolling graphic score & hot-pink piano roll.',
+          href: 'studio.html#mode=chess',
+        },
+        {
+          tag: 'Underground Metro',
+          title: 'London & Tbilisi Transit',
+          desc: 'Live animated subway lines triggering calibrated pentatonic tones on every station arrival.',
+          href: 'studio.html#mode=metro',
+        },
+      ];
+
+      const galleryEl = document.getElementById('featuredGallery');
+      FEATURED.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'gallery-card';
+        card.innerHTML = `
+          <div class="gallery-meta"><span>${item.tag}</span><span>LIVE</span></div>
+          <h3>${item.title}</h3>
+          <p>${item.desc}</p>
+          <a href="${item.href}" class="gallery-open-link">Open in Studio →</a>
+        `;
+        galleryEl.appendChild(card);
+      });
+
+      // Pricing Toggle & Checkout Wiring
       const cfg = window.PLAYHEAD_BILLING_CONFIG || { pricing: {}, checkoutUrls: {} };
       let interval = 'yearly';
       const toggle = document.getElementById('billingToggle');
@@ -300,7 +477,7 @@
       const buyLifetimeBtn = document.getElementById('buyLifetimeBtn');
 
       function syncPrice() {
-        const p = interval === 'monthly' ? (cfg.pricing.monthly || { price: '$9', period: '/ month' }) : (cfg.pricing.yearly || { price: '$59', period: '/ year' });
+        const p = interval === 'monthly' ? (cfg.pricing.monthly || { price: '$9' }) : (cfg.pricing.yearly || { price: '$59' });
         proNum.textContent = p.price;
         proPer.textContent = interval === 'monthly' ? '/ month' : '/ year';
       }
@@ -315,29 +492,84 @@
 
       function goCheckout(planKey) {
         const url = window.PlayheadBilling ? window.PlayheadBilling.getCheckoutUrl(planKey) : '';
-        if (url) {
-          window.open(url, '_blank', 'noopener');
-        } else {
-          window.location.href = 'studio.html#upgrade-' + planKey;
-        }
+        if (url) window.open(url, '_blank', 'noopener');
+        else window.location.href = 'studio.html#upgrade-' + planKey;
       }
 
       buyProBtn.addEventListener('click', () => goCheckout(interval));
       buyLifetimeBtn.addEventListener('click', () => goCheckout('lifetime'));
       syncPrice();
 
-      // Lightweight 60 FPS Generative Playhead Hero Animation
+      // Interactive Live Hero Sound Engine (real multi-sampled audio synced to Hero canvas!)
+      const HERO_STYLES = {
+        berlin:  { scale: 'major9',          root: 0, bpm: 104, rev: 0.46, del: 0.22, v1: 'feltPiano', v2: 'celesta',     c1: '#ff2bd6', c2: '#00e5ff' },
+        tbilisi: { scale: 'dorian',          root: 9, bpm: 74,  rev: 0.72, del: 0.18, v1: 'tapeChoir', v2: 'warmBrass',   c1: '#ffffff', c2: '#ffb800' },
+        marimba: { scale: 'pentatonicMajor', root: 7, bpm: 124, rev: 0.22, del: 0.16, v1: 'marimba',   v2: 'kalimba',     c1: '#00e5ff', c2: '#ff2bd6' },
+        lofi:    { scale: 'major9',          root: 8, bpm: 90,  rev: 0.36, del: 0.24, v1: 'rhodes',    v2: 'analogPluck', c1: '#ffb800', c2: '#ff2bd6' },
+      };
+
+      let heroAudio = null;
+      let heroSoundOn = false;
+      let activeHeroStyle = 'berlin';
+      const heroSoundBtn = document.getElementById('heroSoundBtn');
+      const heroSoundLabel = document.getElementById('heroSoundLabel');
+
+      function applyHeroStyle(key) {
+        activeHeroStyle = HERO_STYLES[key] ? key : 'berlin';
+        const st = HERO_STYLES[activeHeroStyle];
+        document.querySelectorAll('.hero-style-pill').forEach((b) => {
+          b.classList.toggle('active', b.dataset.hstyle === activeHeroStyle);
+        });
+        if (heroAudio) {
+          heroAudio.setScale(st.scale);
+          heroAudio.setRootSemitone(st.root);
+          heroAudio.setBpm(st.bpm);
+          heroAudio.setReverb(st.rev);
+          heroAudio.setDelay(st.del);
+          heroAudio.ensureVoiceLoaded(st.v1);
+          heroAudio.ensureVoiceLoaded(st.v2);
+        }
+      }
+
+      function toggleHeroSound(forceOn = false) {
+        if (!heroAudio && window.PlayheadAudio) {
+          heroAudio = new window.PlayheadAudio.PlayheadAudioEngine();
+        }
+        heroSoundOn = forceOn ? true : !heroSoundOn;
+        if (heroSoundOn && heroAudio) {
+          heroAudio.init();
+          applyHeroStyle(activeHeroStyle);
+          heroAudio.setMuted(false);
+          heroSoundBtn.classList.add('playing');
+          heroSoundLabel.textContent = '🔊 Sound On';
+        } else if (heroAudio) {
+          heroAudio.setMuted(true);
+          heroSoundBtn.classList.remove('playing');
+          heroSoundLabel.textContent = '▶ Listen Live';
+        }
+      }
+
+      heroSoundBtn.addEventListener('click', () => toggleHeroSound(false));
+      document.querySelectorAll('.hero-style-pill').forEach((b) => {
+        b.addEventListener('click', () => {
+          applyHeroStyle(b.dataset.hstyle);
+          if (!heroSoundOn) toggleHeroSound(true);
+        });
+      });
+
+      // Lightweight 60 FPS Generative Playhead Hero Animation synced to real audio
       const canvas = document.getElementById('heroCanvas');
       const ctx = canvas.getContext('2d');
       const ripples = [];
+      const orbPrevX = new Float32Array(6);
       let t = 0;
 
       function renderHero() {
         t += 0.016;
         const w = canvas.width;
         const h = canvas.height;
+        const st = HERO_STYLES[activeHeroStyle];
 
-        // Cinematic dusk twilight gradient
         const sky = ctx.createLinearGradient(0, 0, 0, h);
         sky.addColorStop(0, '#0d1020');
         sky.addColorStop(0.55, '#1d1930');
@@ -346,12 +578,11 @@
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        // Moving silhouettes & glowing passing orbs (train windows / light trails)
         const playheadX = w * 0.68;
         const playhead2X = w * 0.34;
 
         for (let i = 0; i < 6; i++) {
-          const speed = 110 + i * 24;
+          const speed = 95 + i * 20;
           const x = ((t * speed + i * 165) % (w + 180)) - 90;
           const y = h * (0.20 + i * 0.115);
           const r = 16 + (i % 3) * 8;
@@ -365,37 +596,45 @@
           ctx.arc(x, y, r * 2.4, 0, Math.PI * 2);
           ctx.fill();
 
-          // Trigger ripple when orb crosses either luminous playhead
-          if (Math.abs(x - playheadX) < 3.2) {
-            ripples.push({ x: playheadX, y, r: 4, a: 0.95, color: '#ff2bd6' });
+          const prev = orbPrevX[i];
+          if (prev > 0 && prev < x) {
+            if (prev <= playheadX && x > playheadX) {
+              ripples.push({ x: playheadX, y, r: 4, a: 0.95, color: st.c1 });
+              if (heroSoundOn && heroAudio) {
+                const midi = heroAudio.bandToMidi(i, 6, 0);
+                heroAudio.triggerNote(midi, 0.66, 0.25, st.v1, 0);
+              }
+            }
+            if (prev <= playhead2X && x > playhead2X) {
+              ripples.push({ x: playhead2X, y, r: 4, a: 0.9, color: st.c2 });
+              if (heroSoundOn && heroAudio) {
+                const midi = heroAudio.bandToMidi(i, 6, i < 2 ? 1 : 0);
+                heroAudio.triggerNote(midi, 0.56, -0.25, st.v2, 0);
+              }
+            }
           }
-          if (Math.abs(x - playhead2X) < 3.2) {
-            ripples.push({ x: playhead2X, y, r: 4, a: 0.9, color: '#00e5ff' });
-          }
+          orbPrevX[i] = x;
         }
 
-        // Passing utility poles
         ctx.fillStyle = 'rgba(8, 9, 14, 0.85)';
         for (let p = 0; p < 3; p++) {
-          const px = ((t * 175 + p * 310) % (w + 120)) - 60;
+          const px = ((t * 165 + p * 310) % (w + 120)) - 60;
           ctx.fillRect(px, 0, 12, h);
         }
 
-        // Playhead 2 (Cyan)
         ctx.save();
-        ctx.strokeStyle = '#00e5ff';
+        ctx.strokeStyle = st.c2;
         ctx.lineWidth = 3.5;
-        ctx.shadowColor = '#00e5ff';
+        ctx.shadowColor = st.c2;
         ctx.shadowBlur = 16;
         ctx.beginPath();
         ctx.moveTo(playhead2X, 0);
         ctx.lineTo(playhead2X, h);
         ctx.stroke();
 
-        // Playhead 1 (Magenta)
-        ctx.strokeStyle = '#ff2bd6';
+        ctx.strokeStyle = st.c1;
         ctx.lineWidth = 4.5;
-        ctx.shadowColor = '#ff2bd6';
+        ctx.shadowColor = st.c1;
         ctx.shadowBlur = 22;
         ctx.beginPath();
         ctx.moveTo(playheadX, 0);
@@ -403,7 +642,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Trigger ripples
         for (let i = ripples.length - 1; i >= 0; i--) {
           const rp = ripples[i];
           rp.r += 2.2;
@@ -416,6 +654,10 @@
           ctx.stroke();
           ctx.globalAlpha = 1;
           if (rp.a < 0.03) ripples.splice(i, 1);
+        }
+
+        if (heroSoundOn && heroAudio) {
+          heroAudio.modulateDrone(true, 0.5, 0.4, 0.016);
         }
 
         requestAnimationFrame(renderHero);

@@ -2903,6 +2903,11 @@
       if (shared && applyPatchData(shared)) {
         showToast('Loaded shared Playhead Cycles composition!');
       }
+    } else if (window.location.hash && window.location.hash.startsWith('#mode=')) {
+      const m = window.location.hash.slice('#mode='.length);
+      if (['video', 'artwork', 'chess', 'metro'].includes(m)) {
+        setStudioMode(m);
+      }
     } else if (window.location.hash && window.location.hash.startsWith('#upgrade')) {
       const planHint = window.location.hash.split('-')[1] || null;
       openUpgradeModal('', planHint);
@@ -2910,5 +2915,10 @@
   }
   window.addEventListener('hashchange', handleLocationHash);
   handleLocationHash();
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
   requestAnimationFrame(loop);
 })();
