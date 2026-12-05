@@ -56,10 +56,10 @@
           <a href="#pricing" class="btn btn-lg" data-i18n="ctaPricing">View Pro &amp; Desktop</a>
         </div>
         <div class="hero-stats">
-          <span><strong>4</strong> <span data-i18n="statModes">Generative Modes</span></span>
-          <span><strong>40</strong> <span data-i18n="statStyles">Signature Styles</span></span>
-          <span><strong>14</strong> <span data-i18n="statInst">Real Studio Instruments</span></span>
-          <span><strong>MP4 · WAV · MIDI</strong> Export</span>
+          <div class="hero-stat-item"><strong>4</strong><span data-i18n="statModes">Studio Modes</span></div>
+          <div class="hero-stat-item"><strong>40</strong><span data-i18n="statStyles">Curated Styles</span></div>
+          <div class="hero-stat-item"><strong>14</strong><span data-i18n="statInst">Real Instruments</span></div>
+          <div class="hero-stat-item"><strong>MP4·WAV</strong><span>+ DAW MIDI</span></div>
         </div>
       </div>
 
@@ -69,16 +69,21 @@
           <canvas id="heroCanvas" width="760" height="475"></canvas>
         </div>
         <div class="hero-stage-bar">
-          <div class="hero-audio-controls">
-            <button id="heroSoundBtn" class="hero-sound-btn" type="button">
-              <span id="heroSoundLabel">▶ Listen Live</span>
-            </button>
+          <div class="hero-stage-toprow">
+            <div class="hero-audio-controls">
+              <button id="heroSoundBtn" class="hero-sound-btn" type="button">
+                <span id="heroSoundLabel">▶ Listen Live</span>
+              </button>
+              <span id="heroNoteChip" class="hero-note-chip">Ready</span>
+            </div>
+            <span class="hero-aspect-tag"><span class="live-dot"></span>16:9 · 9:16 · 1:1</span>
+          </div>
+          <div class="hero-style-row">
             <button class="hero-style-pill active" data-hstyle="berlin">Berlin Felt</button>
             <button class="hero-style-pill" data-hstyle="tbilisi">Tbilisi Silence</button>
             <button class="hero-style-pill" data-hstyle="marimba">Phasing Marimba</button>
             <button class="hero-style-pill" data-hstyle="lofi">Tokyo Lofi</button>
           </div>
-          <span><span class="live-dot"></span>16:9 · 9:16 · 1:1</span>
         </div>
       </div>
     </div>
@@ -515,6 +520,7 @@
       let activeHeroStyle = 'berlin';
       const heroSoundBtn = document.getElementById('heroSoundBtn');
       const heroSoundLabel = document.getElementById('heroSoundLabel');
+      const heroNoteChip = document.getElementById('heroNoteChip');
 
       function applyHeroStyle(key) {
         activeHeroStyle = HERO_STYLES[key] ? key : 'berlin';
@@ -605,6 +611,7 @@
               if (heroSoundOn && heroAudio) {
                 const midi = heroAudio.bandToMidi(i, 6, 0);
                 heroAudio.triggerNote(midi, 0.66, 0.25, st.v1, 0);
+                if (heroNoteChip && window.PlayheadAudio) heroNoteChip.textContent = window.PlayheadAudio.midiToName(midi);
               }
             }
             if (prev <= playhead2X && x > playhead2X) {
@@ -612,6 +619,7 @@
               if (heroSoundOn && heroAudio) {
                 const midi = heroAudio.bandToMidi(i, 6, i < 2 ? 1 : 0);
                 heroAudio.triggerNote(midi, 0.56, -0.25, st.v2, 0);
+                if (heroNoteChip && window.PlayheadAudio) heroNoteChip.textContent = window.PlayheadAudio.midiToName(midi);
               }
             }
           }

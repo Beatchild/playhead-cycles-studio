@@ -218,6 +218,8 @@
   const playIcon = document.getElementById('playIcon');
   const pauseIcon = document.getElementById('pauseIcon');
   const restartBtn = document.getElementById('restartBtn');
+  const liveKeysToggleBtn = document.getElementById('liveKeysToggleBtn');
+  const liveKeysDock = document.getElementById('liveKeysDock');
   const scrubber = document.getElementById('scrubber');
   const timeCurrent = document.getElementById('timeCurrent');
   const timeTotal = document.getElementById('timeTotal');
@@ -733,8 +735,56 @@
     } else {
       const scaleObj = SCALES[audio.scaleKey];
       const rootLabel = audio.getCurrentChordLabel();
-      harmonyText.textContent = `${rootLabel} · ${scaleObj ? scaleObj.label.split(' ')[0] : ''}`;
+      const activeComp = state.activeComposerId
+        ? COMPOSER_STYLES.find((c) => c.id === state.activeComposerId)
+        : null;
+      harmonyText.textContent = `${rootLabel} · ${scaleObj ? scaleObj.label.split(' ')[0] : ''}${activeComp ? ' · ' + activeComp.name : ''}`;
     }
+    renderLiveKeysDock();
+  }
+
+  /* -------------------- On-Screen Live Scale Performance Keyboard -------------------- */
+  const LIVE_KEY_LETTERS = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K'];
+
+  function triggerLiveKeyIndex(keyIdx) {
+    if (keyIdx < 0 || keyIdx >= LIVE_KEY_LETTERS.length) return;
+    audio.init();
+    const ph = getSelectedPlayhead();
+    const voice = ph ? ph.voice : 'feltPiano';
+    const color = ph ? ph.color : '#ff2bd6';
+    const bandIdx = (LIVE_KEY_LETTERS.length - 1) - keyIdx;
+    const midi = audio.bandToMidi(bandIdx, LIVE_KEY_LETTERS.length, ph ? ph.octaveOffset : 0);
+    const pan = ((keyIdx / (LIVE_KEY_LETTERS.length - 1)) - 0.5) * 0.7;
+    dispatchNote(midi, 0.78, pan, voice, 0, getCurrentTime(), 'live-keys', `Live Keys (${VOICES[voice] || voice})`, color, 0);
+
+    if (liveKeysDock && !liveKeysDock.classList.contains('hidden')) {
+      const pad = liveKeysDock.querySelector(`[data-kidx="${keyIdx}"]`);
+      if (pad) {
+        pad.classList.add('hit');
+        setTimeout(() => pad.classList.remove('hit'), 160);
+      }
+    }
+  }
+
+  function renderLiveKeysDock() {
+    if (!liveKeysDock || liveKeysDock.classList.contains('hidden')) return;
+    const ph = getSelectedPlayhead();
+    const octOff = ph ? ph.octaveOffset : 0;
+    liveKeysDock.innerHTML = '';
+    LIVE_KEY_LETTERS.forEach((letter, idx) => {
+      const bandIdx = (LIVE_KEY_LETTERS.length - 1) - idx;
+      const midi = audio.bandToMidi(bandIdx, LIVE_KEY_LETTERS.length, octOff);
+      const pad = document.createElement('button');
+      pad.type = 'button';
+      pad.className = 'live-key-pad';
+      pad.dataset.kidx = String(idx);
+      pad.innerHTML = `<span class="live-key-note">${midiToName(midi)}</span><span class="live-key-kbd">${letter}</span>`;
+      pad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        triggerLiveKeyIndex(idx);
+      });
+      liveKeysDock.appendChild(pad);
+    });
   }
 
   function updatePlayUI() {
@@ -2901,6 +2951,14 @@
     });
   }
 
+  if (liveKeysToggleBtn && liveKeysDock) {
+    liveKeysToggleBtn.addEventListener('click', () => {
+      const open = liveKeysDock.classList.toggle('hidden') === false;
+      liveKeysToggleBtn.classList.toggle('active-live', open);
+      if (open) renderLiveKeysDock();
+    });
+  }
+
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       shortcutsModal.classList.add('hidden');
@@ -2915,18 +2973,9 @@
     if (e.repeat) return;
 
     // Live Musical Typing (A S D F G H J K) — improvise over any mode & record straight to MP4/WAV/MIDI!
-    const liveKeys = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k'];
-    const kLow = e.key.toLowerCase();
-    const keyIdx = liveKeys.indexOf(kLow);
+    const keyIdx = LIVE_KEY_LETTERS.indexOf(e.key.toUpperCase());
     if (keyIdx !== -1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      audio.init();
-      const ph = getSelectedPlayhead();
-      const voice = ph ? ph.voice : 'feltPiano';
-      const color = ph ? ph.color : '#ff2bd6';
-      const bandIdx = (liveKeys.length - 1) - keyIdx;
-      const midi = audio.bandToMidi(bandIdx, liveKeys.length, ph ? ph.octaveOffset : 0);
-      const pan = ((keyIdx / (liveKeys.length - 1)) - 0.5) * 0.7;
-      dispatchNote(midi, 0.78, pan, voice, 0, getCurrentTime(), 'live-keys', `Live Keys (${VOICES[voice] || voice})`, color, 0);
+      triggerLiveKeyIndex(keyIdx);
       return;
     }
     if (e.code === 'Space') {
