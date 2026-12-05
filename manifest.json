@@ -2,7 +2,7 @@
   "name": "Playhead Cycles Studio",
   "short_name": "Playhead",
   "description": "Generative Video, Artwork + DAW, Chess & Metro Audio-Visual Studio",
-  "start_url": "./",
+  "start_url": "./studio.html",
   "display": "standalone",
   "background_color": "#07080c",
   "theme_color": "#07080c",

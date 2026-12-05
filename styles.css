@@ -81,6 +81,18 @@ html, body {
   gap: 10px;
 }
 
+.brand-home-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-home-link:hover h1 {
+  color: #fff;
+}
+
 .brand-mark {
   width: 22px;
   height: 22px;
@@ -860,6 +872,7 @@ html, body {
 }
 
 .composer-btn {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -873,6 +886,181 @@ html, body {
   text-align: left;
   cursor: pointer;
   transition: all 0.14s ease;
+}
+
+.composer-btn.locked {
+  opacity: 0.78;
+}
+
+.composer-btn.locked:hover {
+  opacity: 1;
+  border-color: rgba(255, 184, 0, 0.45);
+}
+
+.composer-pro-tag {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(255, 184, 0, 0.16);
+  color: #ffd166;
+  border: 1px solid rgba(255, 184, 0, 0.35);
+}
+
+/* Pro Plan Topbar Pill & Upgrade Modal */
+.btn-pro-pill {
+  height: 31px;
+  padding: 0 11px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(255, 43, 214, 0.24), rgba(255, 184, 0, 0.2));
+  border: 1px solid rgba(255, 184, 0, 0.45);
+  color: #ffe29a;
+}
+
+.btn-pro-pill:hover {
+  border-color: rgba(255, 184, 0, 0.8);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(255, 184, 0, 0.25);
+}
+
+.btn-pro-pill.is-pro {
+  background: rgba(88, 255, 122, 0.14);
+  border-color: rgba(88, 255, 122, 0.42);
+  color: #8bffa1;
+}
+
+.upgrade-modal-card {
+  width: min(490px, 94vw);
+  gap: 14px;
+}
+
+.upgrade-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.upgrade-tiers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tier-opt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.tier-opt strong { font-size: 15px; }
+.tier-opt span { font-size: 10.5px; color: var(--text-dim); }
+.tier-opt:hover { border-color: var(--border-strong); }
+.tier-opt.active {
+  border-color: rgba(255, 43, 214, 0.7);
+  background: linear-gradient(135deg, rgba(255, 43, 214, 0.18), rgba(139, 92, 246, 0.14));
+  box-shadow: 0 0 16px rgba(255, 43, 214, 0.18);
+}
+
+.tier-badge {
+  position: absolute;
+  top: -8px;
+  font-size: 9px !important;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(88, 255, 122, 0.2);
+  color: #7dff98 !important;
+  border: 1px solid rgba(88, 255, 122, 0.4);
+}
+
+.tier-badge.gold {
+  background: rgba(255, 184, 0, 0.2);
+  color: #ffd670 !important;
+  border-color: rgba(255, 184, 0, 0.45);
+}
+
+.upgrade-perks {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.upgrade-perks li::before {
+  content: "✓";
+  color: #58ff7a;
+  font-weight: 700;
+  margin-right: 7px;
+}
+
+.license-box {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.license-box label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.license-msg {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.license-msg a { color: #ff94ec; text-decoration: underline; }
+.license-msg.ok { color: #7dff98; }
+.license-msg.err { color: #ff7b8a; }
+
+.pro-active-box {
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(88, 255, 122, 0.07);
+  border: 1px solid rgba(88, 255, 122, 0.28);
+}
+
+.pro-active-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pro-active-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #7dff98;
 }
 
 .composer-btn:hover {

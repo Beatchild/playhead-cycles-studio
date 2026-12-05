@@ -21,6 +21,21 @@
   const { ChessMusicEngine } = window.PlayheadChess;
   const { MetroMusicEngine } = window.PlayheadMetro;
   const { COMPOSER_STYLES } = window.PlayheadComposers || { COMPOSER_STYLES: [] };
+  const billing = window.PlayheadBilling || {
+    isPro: () => true,
+    getPlanInfo: () => ({ plan: 'pro', badge: 'PRO', label: 'Studio Pro' }),
+    isStyleUnlocked: () => true,
+    maxPlayheads: () => 4,
+    canExportWav: () => true,
+    canExportMidi: () => true,
+    canUseWebMidi: () => true,
+    needsWatermark: () => false,
+    getWatermarkText: () => 'playheadcycles.studio',
+    getCheckoutUrl: () => '',
+    activateLicenseKey: async () => ({ ok: false, message: 'Billing unavailable' }),
+    deactivateLicense: () => {},
+    onChange: () => {},
+  };
 
   const audio = new PlayheadAudioEngine();
   const midiRecorder = new MidiRecorder();
@@ -124,6 +139,24 @@
   const helpBtn = document.getElementById('helpBtn');
   const shortcutsModal = document.getElementById('shortcutsModal');
   const closeShortcutsBtn = document.getElementById('closeShortcutsBtn');
+
+  // Pro Upgrade & License Modal
+  const planBtn = document.getElementById('planBtn');
+  const planBtnLabel = document.getElementById('planBtnLabel');
+  const upgradeModal = document.getElementById('upgradeModal');
+  const closeUpgradeModalBtn = document.getElementById('closeUpgradeModalBtn');
+  const upgradeModalTitle = document.getElementById('upgradeModalTitle');
+  const upgradeModalSub = document.getElementById('upgradeModalSub');
+  const upgradePlanArea = document.getElementById('upgradePlanArea');
+  const upgradeTiers = document.getElementById('upgradeTiers');
+  const upgradeCheckoutBtn = document.getElementById('upgradeCheckoutBtn');
+  const proActiveBox = document.getElementById('proActiveBox');
+  const proKeyMask = document.getElementById('proKeyMask');
+  const deactivateLicenseBtn = document.getElementById('deactivateLicenseBtn');
+  const licenseActivateBox = document.getElementById('licenseActivateBox');
+  const licenseKeyInput = document.getElementById('licenseKeyInput');
+  const activateLicenseBtn = document.getElementById('activateLicenseBtn');
+  const licenseStatusMsg = document.getElementById('licenseStatusMsg');
 
   const inspireBtn = document.getElementById('inspireBtn');
   const savePatchBtn = document.getElementById('savePatchBtn');
@@ -452,12 +485,15 @@
     }
 
     list.forEach((comp) => {
+      const unlocked = billing.isStyleUnlocked(comp);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'composer-btn' + (comp.id === state.activeComposerId ? ' active' : '');
+      btn.className = 'composer-btn' +
+        (comp.id === state.activeComposerId ? ' active' : '') +
+        (unlocked ? '' : ' locked');
       btn.dataset.composer = comp.id;
-      btn.title = comp.note;
-      btn.innerHTML = `<span class="composer-name">${comp.name}</span><span class="composer-tag">${comp.genreLabel}</span>`;
+      btn.title = unlocked ? comp.note : `PRO Style — ${comp.note}`;
+      btn.innerHTML = `<span class="composer-name">${comp.name}</span><span class="composer-tag">${comp.genreLabel}</span>${unlocked ? '' : '<span class="composer-pro-tag">PRO</span>'}`;
       composerGrid.appendChild(btn);
     });
   }
@@ -472,6 +508,11 @@
   function applyComposerStyle(composerId) {
     const comp = COMPOSER_STYLES.find((c) => c.id === composerId);
     if (!comp) return;
+
+    if (!billing.isStyleUnlocked(comp)) {
+      openUpgradeModal(`Unlock "${comp.name}" & all 40 Signature Styles with Studio Pro.`);
+      return;
+    }
 
     state.activeComposerId = comp.id;
 
@@ -1530,6 +1571,81 @@
     targetCtx.restore();
   }
 
+  function drawExportWatermark(targetCtx, w, h) {
+    const label = billing.getWatermarkText();
+    targetCtx.save();
+    const fontSize = Math.max(11, Math.round(w * 0.0135));
+    targetCtx.font = `600 ${fontSize}px Inter, -apple-system, sans-serif`;
+    const padX = 10;
+    const textW = targetCtx.measureText(label).width;
+    const boxW = textW + padX * 2;
+    const boxH = fontSize + 10;
+    const bx = w - boxW - 14;
+    const by = (state.studioMode === 'video' && state.dockedDaw) ? Math.round(h * 0.75) - boxH - 10 : h - boxH - 12;
+
+    targetCtx.fillStyle = 'rgba(7, 8, 12, 0.56)';
+    targetCtx.beginPath();
+    if (targetCtx.roundRect) targetCtx.roundRect(bx, by, boxW, boxH, 99);
+    else targetCtx.rect(bx, by, boxW, boxH);
+    targetCtx.fill();
+
+    targetCtx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+    targetCtx.textBaseline = 'middle';
+    targetCtx.fillText(label, bx + padX, by + boxH * 0.52);
+    targetCtx.restore();
+  }
+
+  /* -------------------- Studio Pro Upgrade & Billing UI -------------------- */
+  let selectedUpgradePlan = 'yearly';
+
+  function syncPlanUI() {
+    const info = billing.getPlanInfo();
+    const isPro = info.plan === 'pro';
+    if (planBtn && planBtnLabel) {
+      planBtn.classList.toggle('is-pro', isPro);
+      planBtnLabel.textContent = isPro ? '★ PRO' : '✦ Upgrade Pro';
+    }
+    if (upgradePlanArea) upgradePlanArea.classList.toggle('hidden', isPro);
+    if (proActiveBox) proActiveBox.classList.toggle('hidden', !isPro);
+    if (licenseActivateBox) licenseActivateBox.classList.toggle('hidden', isPro);
+    if (proKeyMask) proKeyMask.textContent = info.keyMask || info.label;
+    if (deactivateLicenseBtn) {
+      deactivateLicenseBtn.classList.toggle('hidden', info.source === 'desktop');
+    }
+    renderComposerGrid(activeComposerGenre, activeComposerQuery);
+  }
+
+  function openUpgradeModal(reasonText = '', preselectPlan = null) {
+    if (!upgradeModal) return;
+    if (preselectPlan && ['yearly', 'monthly', 'lifetime'].includes(preselectPlan)) {
+      selectedUpgradePlan = preselectPlan;
+      if (upgradeTiers) {
+        upgradeTiers.querySelectorAll('.tier-opt').forEach((b) => {
+          b.classList.toggle('active', b.dataset.plan === selectedUpgradePlan);
+        });
+      }
+    }
+    const isPro = billing.isPro();
+    if (upgradeModalTitle) {
+      upgradeModalTitle.textContent = isPro ? 'Playhead Cycles Studio Pro' : 'Unlock Playhead Cycles Pro';
+    }
+    if (upgradeModalSub) {
+      upgradeModalSub.textContent = reasonText || (isPro
+        ? 'Your Pro license is active on this browser.'
+        : 'Clean 1080p exports, all 40 Signature Styles, Lossless WAV & DAW MIDI');
+    }
+    if (licenseStatusMsg) {
+      licenseStatusMsg.className = 'license-msg';
+      licenseStatusMsg.innerHTML = 'Instant activation · <a href="legal.html#refunds" target="_blank" rel="noopener">14-day refund guarantee</a>';
+    }
+    syncPlanUI();
+    upgradeModal.classList.remove('hidden');
+  }
+
+  function closeUpgradeModal() {
+    if (upgradeModal) upgradeModal.classList.add('hidden');
+  }
+
   /* -------------------- Main Render & Engine Loop -------------------- */
   function renderFrame(nowMs) {
     const dt = Math.min(0.05, Math.max(0.001, (nowMs - state.lastFrameMs) / 1000));
@@ -1783,6 +1899,11 @@
     // Minimal Swiss Gallery Title (if configured)
     drawGalleryTitleOverlay(ctx, w, h);
 
+    // Tasteful Free-plan export watermark (baked only during video recording on Free plan)
+    if (state.isRecordingVideo && billing.needsWatermark()) {
+      drawExportWatermark(ctx, w, h);
+    }
+
     // Update transport UI, harmony badge & 1x Auto-Loop Recording cutoff
     const cur = getCurrentTime();
     const dur = getDuration();
@@ -2017,6 +2138,10 @@
   recordLoopBtn.addEventListener('click', () => { if (state.isRecordingVideo) stopVideoRecording(); else startVideoRecording(true); });
 
   exportWavBtn.addEventListener('click', () => {
+    if (!billing.canExportWav()) {
+      openUpgradeModal('Lossless 16-bit Stereo WAV recording is included in Studio Pro.');
+      return;
+    }
     if (!state.isRecordingWav) {
       if (!state.isPlaying) startPlayback();
       audio.startWavRecording();
@@ -2045,7 +2170,70 @@
     }
   });
 
-  exportMidiBtn.addEventListener('click', exportMidiFile);
+  exportMidiBtn.addEventListener('click', () => {
+    if (!billing.canExportMidi()) {
+      openUpgradeModal('Multi-track Standard MIDI (.mid) export for Ableton, Logic & FL Studio is included in Studio Pro.');
+      return;
+    }
+    exportMidiFile();
+  });
+
+  if (planBtn) planBtn.addEventListener('click', () => openUpgradeModal());
+  if (closeUpgradeModalBtn) closeUpgradeModalBtn.addEventListener('click', closeUpgradeModal);
+  if (upgradeModal) upgradeModal.addEventListener('click', (e) => { if (e.target === upgradeModal) closeUpgradeModal(); });
+
+  if (upgradeTiers) {
+    upgradeTiers.addEventListener('click', (e) => {
+      const b = e.target.closest('.tier-opt');
+      if (!b || !b.dataset.plan) return;
+      selectedUpgradePlan = b.dataset.plan;
+      upgradeTiers.querySelectorAll('.tier-opt').forEach((x) => x.classList.toggle('active', x === b));
+    });
+  }
+
+  if (upgradeCheckoutBtn) {
+    upgradeCheckoutBtn.addEventListener('click', () => {
+      const url = billing.getCheckoutUrl(selectedUpgradePlan);
+      if (url) {
+        window.open(url, '_blank', 'noopener');
+      } else {
+        if (licenseStatusMsg) {
+          licenseStatusMsg.className = 'license-msg';
+          licenseStatusMsg.textContent = 'Store checkout links not set yet — enter "PLAYHEAD-PRO-DEMO" below to preview Pro right now!';
+        }
+        if (licenseKeyInput) licenseKeyInput.focus();
+      }
+    });
+  }
+
+  if (activateLicenseBtn && licenseKeyInput) {
+    const runActivate = async () => {
+      activateLicenseBtn.disabled = true;
+      const res = await billing.activateLicenseKey(licenseKeyInput.value);
+      activateLicenseBtn.disabled = false;
+      if (licenseStatusMsg) {
+        licenseStatusMsg.className = 'license-msg ' + (res.ok ? 'ok' : 'err');
+        licenseStatusMsg.textContent = res.message;
+      }
+      if (res.ok) {
+        licenseKeyInput.value = '';
+        syncPlanUI();
+        showToast('★ Studio Pro unlocked!');
+      }
+    };
+    activateLicenseBtn.addEventListener('click', runActivate);
+    licenseKeyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') runActivate(); });
+  }
+
+  if (deactivateLicenseBtn) {
+    deactivateLicenseBtn.addEventListener('click', () => {
+      billing.deactivateLicense();
+      syncPlanUI();
+      showToast('Switched back to Free plan.');
+    });
+  }
+
+  billing.onChange(syncPlanUI);
 
   helpBtn.addEventListener('click', () => shortcutsModal.classList.toggle('hidden'));
   closeShortcutsBtn.addEventListener('click', () => shortcutsModal.classList.add('hidden'));
@@ -2084,8 +2272,12 @@
 
   if (composerRandomBtn) {
     composerRandomBtn.addEventListener('click', () => {
-      const pool = getFilteredComposers(activeComposerGenre, activeComposerQuery);
-      if (!pool.length) return;
+      const pool = getFilteredComposers(activeComposerGenre, activeComposerQuery)
+        .filter((c) => billing.isStyleUnlocked(c));
+      if (!pool.length) {
+        openUpgradeModal('All styles in this filter are Pro — unlock all 40 Signature Styles with Studio Pro.');
+        return;
+      }
       const others = pool.length > 1 ? pool.filter((c) => c.id !== state.activeComposerId) : pool;
       const pick = others[Math.floor(Math.random() * others.length)];
       if (pick) applyComposerStyle(pick.id);
@@ -2113,7 +2305,12 @@
   // Video Inspector
   presetGrid.addEventListener('click', (e) => { const b = e.target.closest('.preset-btn'); if (b && b.dataset.preset) applyPreset(b.dataset.preset); });
   addPlayheadBtn.addEventListener('click', () => {
-    if (state.playheads.length >= 4) return;
+    if (state.playheads.length >= billing.maxPlayheads()) {
+      if (!billing.isPro()) {
+        openUpgradeModal('Layer up to 4 simultaneous playheads & Radar sweeps with Studio Pro.');
+      }
+      return;
+    }
     const offsetX = [0.70, 0.32, 0.50, 0.84][state.playheads.length] || 0.5;
     const ph = createPlayhead({ posX: offsetX, posY: 0.5 });
     state.playheads.push(ph);
@@ -2349,6 +2546,10 @@
   });
 
   connectWebMidiBtn.addEventListener('click', async () => {
+    if (!billing.canUseWebMidi()) {
+      openUpgradeModal('Real-time Live WebMIDI Out to Ableton, Logic & hardware synths is included in Studio Pro.');
+      return;
+    }
     const res = await webMidi.connect();
     if (!res.ok) { showToast(res.reason); return; }
     webMidiPortSelect.innerHTML = '';
@@ -2388,6 +2589,7 @@
     if (e.key === 'Escape') {
       shortcutsModal.classList.add('hidden');
       youtubeModal.classList.add('hidden');
+      closeUpgradeModal();
       closePhoneModal();
       return;
     }
@@ -2415,9 +2617,14 @@
   });
 
   // Boot
+  syncPlanUI();
   renderComposerGrid('all');
   applyPreset('classic');
   setAspectRatio('16:9');
   syncAllFaders();
+  if (window.location.hash && window.location.hash.startsWith('#upgrade')) {
+    const planHint = window.location.hash.split('-')[1] || null;
+    openUpgradeModal('', planHint);
+  }
   requestAnimationFrame(loop);
 })();

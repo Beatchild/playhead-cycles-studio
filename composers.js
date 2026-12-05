@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Composer & Musician Style Profiles (40 Iconic Signatures across 7 Genres)
-   Genres: classical · georgian · neoclassical · minimalism · cinema · jazz · electronic
-   Each profile configures the studio's complete musical & visual DNA:
-   scale, root, octave, tempo/quantize, reverb/delay/tape/drone, film grade,
-   Video multi-playhead choreography, AND 7-track Artwork DAW orchestration.
+   Playhead Cycles Studio — 40 Signature Styles across 7 Genres
+   Commercially safe public-platform edition:
+   - Public-domain classical & heritage masters keep their historic names
+   - Modern signature styles use evocative, trademark-safe studio titles
+   - 10 curated styles are Free (covering all 7 genres); 30 unlock with Pro
    ========================================================================== */
 
 (function (global) {
@@ -14,11 +14,12 @@
     {
       id: 'jsBach',
       name: 'J.S. Bach',
+      tier: 'free',
       genre: 'classical',
       genreLabel: 'Classical',
       note: 'Baroque 1/16 counterpoint · Concert Harp, Grand Piano & Bowed Cello',
       scale: 'major9',
-      root: 0, // C
+      root: 0,
       octave: 3,
       quantize: '16',
       bpm: 108,
@@ -31,18 +32,19 @@
       previewVoice: 'harp',
       artworkVoices: ['harp', 'feltPiano', 'harp', 'feltPiano', 'cello', 'harp', 'cello'],
       playheads: [
-        { shape: 'line', posX: 0.34, posY: 0.50, angle: 0, color: '#ffb800', voice: 'harp',      octaveOffset: 0,  mode: 'motion', sensitivity: 0.58, cooldownMs: 170, bandCount: 12 },
-        { shape: 'line', posX: 0.70, posY: 0.50, angle: 0, color: '#ffffff', voice: 'cello',     octaveOffset: -1, mode: 'motion', sensitivity: 0.54, cooldownMs: 220, bandCount: 8 },
+        { shape: 'line', posX: 0.34, posY: 0.50, angle: 0, color: '#ffb800', voice: 'harp',  octaveOffset: 0,  mode: 'motion', sensitivity: 0.58, cooldownMs: 170, bandCount: 12 },
+        { shape: 'line', posX: 0.70, posY: 0.50, angle: 0, color: '#ffffff', voice: 'cello', octaveOffset: -1, mode: 'motion', sensitivity: 0.54, cooldownMs: 220, bandCount: 8 },
       ],
     },
     {
       id: 'debussy',
       name: 'Claude Debussy',
+      tier: 'free',
       genre: 'classical',
       genreLabel: 'Classical',
       note: 'Impressionist C# Lydian water shimmer · Harp, Celesta & Grand Piano',
       scale: 'lydian',
-      root: 1, // C# / Db
+      root: 1,
       octave: 3,
       quantize: 'off',
       bpm: 82,
@@ -62,11 +64,12 @@
     {
       id: 'erikSatie',
       name: 'Erik Satie',
+      tier: 'pro',
       genre: 'classical',
       genreLabel: 'Classical',
       note: 'Gymnopédie solitude · Sparse D Major Grand Piano & slow Cello air',
       scale: 'major9',
-      root: 2, // D
+      root: 2,
       octave: 3,
       quantize: 'off',
       bpm: 68,
@@ -85,11 +88,12 @@
     {
       id: 'chopin',
       name: 'Frédéric Chopin',
+      tier: 'pro',
       genre: 'classical',
       genreLabel: 'Classical',
       note: 'Nocturnal Eb Minor rubato · Expressive Grand Piano & warm Cello',
       scale: 'minor9',
-      root: 3, // Eb
+      root: 3,
       octave: 3,
       quantize: 'off',
       bpm: 78,
@@ -109,11 +113,12 @@
     {
       id: 'vivaldi',
       name: 'Antonio Vivaldi',
+      tier: 'pro',
       genre: 'classical',
       genreLabel: 'Classical',
       note: 'Four Seasons kinetic 1/16 bursts · Bowed Cello, Harp & bright Piano',
       scale: 'minor9',
-      root: 4, // E
+      root: 4,
       octave: 3,
       quantize: '16',
       bpm: 128,
@@ -126,18 +131,19 @@
       previewVoice: 'cello',
       artworkVoices: ['harp', 'cello', 'feltPiano', 'cello', 'warmBrass', 'percussion', 'cello'],
       playheads: [
-        { shape: 'line', posX: 0.68, posY: 0.50, angle: 0,  color: '#ffb800', voice: 'cello',     octaveOffset: 0, mode: 'motion', sensitivity: 0.62, cooldownMs: 150, bandCount: 10 },
-        { shape: 'line', posX: 0.34, posY: 0.50, angle: 0,  color: '#ff2bd6', voice: 'harp',      octaveOffset: 1, mode: 'motion', sensitivity: 0.58, cooldownMs: 170, bandCount: 10 },
+        { shape: 'line', posX: 0.68, posY: 0.50, angle: 0, color: '#ffb800', voice: 'cello', octaveOffset: 0, mode: 'motion', sensitivity: 0.62, cooldownMs: 150, bandCount: 10 },
+        { shape: 'line', posX: 0.34, posY: 0.50, angle: 0, color: '#ff2bd6', voice: 'harp',  octaveOffset: 1, mode: 'motion', sensitivity: 0.58, cooldownMs: 170, bandCount: 10 },
       ],
     },
     {
-      id: 'arvoPart',
-      name: 'Arvo Pärt',
+      id: 'tintinnabuli',
+      name: 'Sacred Bells',
+      tier: 'pro',
       genre: 'classical',
       genreLabel: 'Classical',
-      note: 'Tintinnabuli sacred stillness · Cathedral Choir, Celesta & silent space',
+      note: 'Tintinnabuli cathedral stillness · Whispered Choir, Celesta & silent space',
       scale: 'dorian',
-      root: 9, // A
+      root: 9,
       octave: 3,
       quantize: 'off',
       bpm: 66,
@@ -158,12 +164,13 @@
     /* ==================== 2. GEORGIAN (5) ==================== */
     {
       id: 'kancheli',
-      name: 'Giya Kancheli',
+      name: 'Tbilisi Silence',
+      tier: 'free',
       genre: 'georgian',
       genreLabel: 'Georgian',
       note: 'Dynamic Georgian silence · Whispered Choir vs French Horn & Cello',
       scale: 'dorian',
-      root: 9, // A
+      root: 9,
       octave: 3,
       quantize: 'off',
       bpm: 72,
@@ -183,11 +190,12 @@
     {
       id: 'paliashvili',
       name: 'Zakaria Paliashvili',
+      tier: 'free',
       genre: 'georgian',
       genreLabel: 'Georgian',
       note: 'Georgian polyphonic grandeur · Choir, French Horn, Harp & deep Cello',
       scale: 'dorian',
-      root: 2, // D
+      root: 2,
       octave: 3,
       quantize: 'off',
       bpm: 84,
@@ -207,12 +215,13 @@
     },
     {
       id: 'kvernadze',
-      name: 'Bidzina Kvernadze',
+      name: 'Kartli Lyric',
+      tier: 'pro',
       genre: 'georgian',
       genreLabel: 'Georgian',
       note: 'Poetic Georgian cinema warmth · Grand Piano, Bowed Cello & Concert Harp',
       scale: 'major9',
-      root: 7, // G
+      root: 7,
       octave: 3,
       quantize: 'off',
       bpm: 90,
@@ -231,12 +240,13 @@
     },
     {
       id: 'tsintsadze',
-      name: 'Sulkhan Tsintsadze',
+      name: 'Caucasus Miniatures',
+      tier: 'pro',
       genre: 'georgian',
       genreLabel: 'Georgian',
       note: 'Georgian string miniatures · Rhythmic Cello, Nylon Pluck & Marimba',
       scale: 'dorian',
-      root: 4, // E
+      root: 4,
       octave: 3,
       quantize: '8',
       bpm: 112,
@@ -255,12 +265,13 @@
     },
     {
       id: 'kakhidze',
-      name: 'Jansug Kakhidze',
+      name: 'Sololaki Nostalgia',
+      tier: 'pro',
       genre: 'georgian',
       genreLabel: 'Georgian',
       note: 'Golden Tbilisi film nostalgia · Warm Rhodes, Nylon Guitar & Choir',
       scale: 'major9',
-      root: 3, // Eb
+      root: 3,
       octave: 3,
       quantize: 'off',
       bpm: 94,
@@ -281,12 +292,13 @@
     /* ==================== 3. NEOCLASSICAL (6) ==================== */
     {
       id: 'nilsFrahm',
-      name: 'Nils Frahm',
+      name: 'Berlin Felt',
+      tier: 'free',
       genre: 'neoclassical',
       genreLabel: 'Neoclassical',
       note: 'Intimate Berlin piano · Celesta shimmer · Warm tape air',
       scale: 'major9',
-      root: 0, // C
+      root: 0,
       octave: 3,
       quantize: 'off',
       bpm: 104,
@@ -305,12 +317,13 @@
     },
     {
       id: 'sakamoto',
-      name: 'Ryuichi Sakamoto',
+      name: 'Tokyo Lydian',
+      tier: 'pro',
       genre: 'neoclassical',
       genreLabel: 'Neoclassical',
       note: 'Spacious Eb Lydian silence · Piano, Cello & whispered Choir',
       scale: 'lydian',
-      root: 3, // Eb
+      root: 3,
       octave: 3,
       quantize: 'off',
       bpm: 84,
@@ -329,12 +342,13 @@
     },
     {
       id: 'maxRichter',
-      name: 'Max Richter',
+      name: 'Nocturne Strings',
+      tier: 'pro',
       genre: 'neoclassical',
       genreLabel: 'Neoclassical',
       note: 'Post-minimalist D Minor · Bowed Cello & nocturnal Piano',
       scale: 'minor9',
-      root: 2, // D
+      root: 2,
       octave: 3,
       quantize: 'off',
       bpm: 88,
@@ -353,12 +367,13 @@
     },
     {
       id: 'einaudi',
-      name: 'Ludovico Einaudi',
+      name: 'Alpine Arpeggio',
+      tier: 'pro',
       genre: 'neoclassical',
       genreLabel: 'Neoclassical',
       note: 'Flowing F Major arpeggios · Grand Piano & Concert Harp',
       scale: 'pentatonicMajor',
-      root: 5, // F
+      root: 5,
       octave: 3,
       quantize: '8',
       bpm: 96,
@@ -377,12 +392,13 @@
     },
     {
       id: 'olafurArnalds',
-      name: 'Ólafur Arnalds',
+      name: 'Reykjavik Glass',
+      tier: 'pro',
       genre: 'neoclassical',
       genreLabel: 'Neoclassical',
-      note: 'Reykjavik frosted glass · Ab Major Piano, Cello & sparkling Celesta',
+      note: 'Nordic frosted glass · Ab Major Piano, Cello & sparkling Celesta',
       scale: 'major9',
-      root: 8, // Ab
+      root: 8,
       octave: 3,
       quantize: 'off',
       bpm: 86,
@@ -401,12 +417,13 @@
     },
     {
       id: 'yannTiersen',
-      name: 'Yann Tiersen',
+      name: 'Montmartre Waltz',
+      tier: 'pro',
       genre: 'neoclassical',
       genreLabel: 'Neoclassical',
-      note: 'Parisian Amélie toy-box waltz · Glockenspiel, Piano & Nylon Guitar',
+      note: 'Parisian toy-box waltz · Glockenspiel, Piano & Nylon Guitar',
       scale: 'minor9',
-      root: 9, // A
+      root: 9,
       octave: 3,
       quantize: '8',
       bpm: 122,
@@ -427,12 +444,13 @@
     /* ==================== 4. MINIMALISM (5) ==================== */
     {
       id: 'steveReich',
-      name: 'Steve Reich',
+      name: 'Phasing Marimba',
+      tier: 'free',
       genre: 'minimalism',
       genreLabel: 'Minimalism',
       note: '3-line phasing polyrhythms · Marimba, Kalimba & Woodblock @ 1/16',
       scale: 'pentatonicMajor',
-      root: 7, // G
+      root: 7,
       octave: 3,
       quantize: '16',
       bpm: 124,
@@ -452,12 +470,13 @@
     },
     {
       id: 'philipGlass',
-      name: 'Philip Glass',
+      name: 'Spiral Harp',
+      tier: 'pro',
       genre: 'minimalism',
       genreLabel: 'Minimalism',
       note: 'Cycling 1/16 arpeggios · Radar Harp + Piano + French Horn',
       scale: 'minor9',
-      root: 0, // C
+      root: 0,
       octave: 3,
       quantize: '16',
       bpm: 132,
@@ -476,12 +495,13 @@
     },
     {
       id: 'terryRiley',
-      name: 'Terry Riley',
+      name: 'In C Radar',
+      tier: 'pro',
       genre: 'minimalism',
       genreLabel: 'Minimalism',
-      note: 'In C hypnotic modal radar · Spinning Marimba, Rhodes & Kalimba',
+      note: 'Hypnotic modal radar · Spinning Marimba, Rhodes & Kalimba',
       scale: 'major9',
-      root: 0, // C
+      root: 0,
       octave: 3,
       quantize: '16',
       bpm: 120,
@@ -500,12 +520,13 @@
     },
     {
       id: 'haniaRani',
-      name: 'Hania Rani',
+      name: 'Warsaw Kinetic',
+      tier: 'pro',
       genre: 'minimalism',
       genreLabel: 'Minimalism',
-      note: 'Flowing Warsaw kinetic piano · E Minor felt Piano, Sub & Celesta',
+      note: 'Flowing kinetic piano · E Minor Piano, Moog Sub & Celesta',
       scale: 'minor9',
-      root: 4, // E
+      root: 4,
       octave: 3,
       quantize: '8',
       bpm: 114,
@@ -524,12 +545,13 @@
     },
     {
       id: 'suzanneCiani',
-      name: 'Suzanne Ciani',
+      name: 'West-Coast Wave',
+      tier: 'pro',
       genre: 'minimalism',
       genreLabel: 'Minimalism',
-      note: 'Buchla west-coast wave arpeggios · Radar Celesta, Harp & shimmering delay',
+      note: 'Modular wave arpeggios · Radar Celesta, Harp & shimmering delay',
       scale: 'lydian',
-      root: 5, // F
+      root: 5,
       octave: 3,
       quantize: '16',
       bpm: 116,
@@ -550,12 +572,13 @@
     /* ==================== 5. CINEMA (6) ==================== */
     {
       id: 'hansZimmer',
-      name: 'Hans Zimmer',
+      name: 'Horizon Pulse',
+      tier: 'free',
       genre: 'cinema',
       genreLabel: 'Cinema',
       note: 'Epic D Minor cinema pulse · French Horn, Cello & Moog Sub Bass',
       scale: 'minor9',
-      root: 2, // D
+      root: 2,
       octave: 2,
       quantize: '8',
       bpm: 108,
@@ -574,12 +597,13 @@
     },
     {
       id: 'joeHisaishi',
-      name: 'Joe Hisaishi',
+      name: 'Sky Castle',
+      tier: 'pro',
       genre: 'cinema',
       genreLabel: 'Cinema',
-      note: 'Studio Ghibli warmth · Piano, Harp, Celesta & Glockenspiel',
+      note: 'Warm Japanese anime score · Piano, Harp, Celesta & Glockenspiel',
       scale: 'lydian',
-      root: 5, // F
+      root: 5,
       octave: 3,
       quantize: 'off',
       bpm: 102,
@@ -598,12 +622,13 @@
     },
     {
       id: 'morricone',
-      name: 'Ennio Morricone',
+      name: 'Desert Western',
+      tier: 'pro',
       genre: 'cinema',
       genreLabel: 'Cinema',
-      note: 'Spaghetti Western horizon · Nylon Guitar, French Horn, Choir & Woodblock',
+      note: 'Wide Western horizon · Nylon Guitar, French Horn, Choir & Woodblock',
       scale: 'dorian',
-      root: 2, // D
+      root: 2,
       octave: 3,
       quantize: '8',
       bpm: 92,
@@ -622,12 +647,13 @@
     },
     {
       id: 'vangelis',
-      name: 'Vangelis',
+      name: 'Neon Rain 2049',
+      tier: 'pro',
       genre: 'cinema',
       genreLabel: 'Cinema',
-      note: 'Blade Runner neon rain · Vast CS-80 Brass, Choir & Moog Sub in C# Minor',
+      note: 'Cyberpunk rain horizon · Vast Brass, Choir & Moog Sub in C# Minor',
       scale: 'minor9',
-      root: 1, // C#
+      root: 1,
       octave: 2,
       quantize: 'off',
       bpm: 78,
@@ -647,12 +673,13 @@
     },
     {
       id: 'johannsson',
-      name: 'Jóhann Jóhannsson',
+      name: 'Monolith Drone',
+      tier: 'pro',
       genre: 'cinema',
       genreLabel: 'Cinema',
-      note: 'Arrival monolithic slowness · Deep Bb Dorian Cello, Choir & Sub Drone',
+      note: 'Sci-fi monolithic slowness · Deep Bb Dorian Cello, Choir & Sub Drone',
       scale: 'dorian',
-      root: 10, // Bb
+      root: 10,
       octave: 2,
       quantize: 'off',
       bpm: 70,
@@ -665,18 +692,19 @@
       previewVoice: 'cello',
       artworkVoices: ['tapeChoir', 'cello', 'tapeChoir', 'warmBrass', 'cello', 'feltPiano', 'subBass'],
       playheads: [
-        { shape: 'line', posX: 0.68, posY: 0.50, angle: 0,  color: '#ffffff', voice: 'cello',     octaveOffset: 0,  mode: 'motion', sensitivity: 0.44, cooldownMs: 480, bandCount: 7 },
-        { shape: 'line', posX: 0.50, posY: 0.64, angle: 90, color: '#00e5ff', voice: 'tapeChoir', octaveOffset: 0,  mode: 'dark',   sensitivity: 0.42, cooldownMs: 560, bandCount: 6 },
+        { shape: 'line', posX: 0.68, posY: 0.50, angle: 0,  color: '#ffffff', voice: 'cello',     octaveOffset: 0, mode: 'motion', sensitivity: 0.44, cooldownMs: 480, bandCount: 7 },
+        { shape: 'line', posX: 0.50, posY: 0.64, angle: 90, color: '#00e5ff', voice: 'tapeChoir', octaveOffset: 0, mode: 'dark',   sensitivity: 0.42, cooldownMs: 560, bandCount: 6 },
       ],
     },
     {
       id: 'thomasNewman',
-      name: 'Thomas Newman',
+      name: 'Suburban Marimba',
+      tier: 'pro',
       genre: 'cinema',
       genreLabel: 'Cinema',
-      note: 'American Beauty bittersweet pulse · Marimba, Piano & Kalimba in G Major',
+      note: 'Bittersweet indie drama pulse · Marimba, Piano & Kalimba in G Major',
       scale: 'major9',
-      root: 7, // G
+      root: 7,
       octave: 3,
       quantize: '8',
       bpm: 104,
@@ -697,12 +725,13 @@
     /* ==================== 6. JAZZ & SOUL (6) ==================== */
     {
       id: 'billEvans',
-      name: 'Bill Evans',
+      name: 'Midnight Voicings',
+      tier: 'free',
       genre: 'jazz',
       genreLabel: 'Jazz',
-      note: 'Impressionist F Major 9th voicings · Intimate Piano, Rhodes & Bass',
+      note: 'Impressionist F Major 9th jazz piano · Intimate Piano, Rhodes & Bass',
       scale: 'major9',
-      root: 5, // F
+      root: 5,
       octave: 3,
       quantize: 'off',
       bpm: 86,
@@ -721,12 +750,13 @@
     },
     {
       id: 'milesDavis',
-      name: 'Miles Davis',
+      name: 'Blue Modal',
+      tier: 'pro',
       genre: 'jazz',
       genreLabel: 'Jazz',
-      note: 'Kind of Blue modal space · D Dorian Horn, Rhodes & cool nocturnal air',
+      note: 'Cool modal jazz space · D Dorian Horn, Rhodes & smoky nocturnal air',
       scale: 'dorian',
-      root: 2, // D
+      root: 2,
       octave: 3,
       quantize: 'off',
       bpm: 82,
@@ -745,12 +775,13 @@
     },
     {
       id: 'chetBaker',
-      name: 'Chet Baker',
+      name: 'West Coast Horn',
+      tier: 'pro',
       genre: 'jazz',
       genreLabel: 'Jazz',
-      note: 'West-coast twilight melancholy · Bb Minor Horn, Nylon Guitar & Piano',
+      note: 'Twilight melancholy · Bb Minor Horn, Nylon Guitar & Felt Piano',
       scale: 'minor9',
-      root: 10, // Bb
+      root: 10,
       octave: 3,
       quantize: 'off',
       bpm: 76,
@@ -769,12 +800,13 @@
     },
     {
       id: 'herbieHancock',
-      name: 'Herbie Hancock',
+      name: 'Cosmic Rhodes',
+      tier: 'pro',
       genre: 'jazz',
       genreLabel: 'Jazz',
-      note: 'Head Hunters cosmic groove · Eb Minor 1/16 Rhodes, Kalimba & Moog Bass',
+      note: '70s electric jazz-funk · Eb Minor 1/16 Rhodes, Kalimba & Moog Bass',
       scale: 'pentatonicMinor',
-      root: 3, // Eb
+      root: 3,
       octave: 3,
       quantize: '16',
       bpm: 112,
@@ -787,19 +819,20 @@
       previewVoice: 'rhodes',
       artworkVoices: ['kalimba', 'rhodes', 'rhodes', 'marimba', 'warmBrass', 'percussion', 'subBass'],
       playheads: [
-        { shape: 'line', posX: 0.68, posY: 0.50, angle: 0,  color: '#ffb800', voice: 'rhodes',     octaveOffset: 0,  mode: 'motion', sensitivity: 0.60, cooldownMs: 180, bandCount: 9 },
-        { shape: 'line', posX: 0.34, posY: 0.50, angle: 0,  color: '#58ff7a', voice: 'kalimba',    octaveOffset: 1,  mode: 'bright', sensitivity: 0.58, cooldownMs: 170, bandCount: 8 },
-        { shape: 'line', posX: 0.50, posY: 0.74, angle: 90, color: '#ff2bd6', voice: 'subBass',    octaveOffset: -1, mode: 'motion', sensitivity: 0.56, cooldownMs: 240, bandCount: 5 },
+        { shape: 'line', posX: 0.68, posY: 0.50, angle: 0,  color: '#ffb800', voice: 'rhodes',  octaveOffset: 0,  mode: 'motion', sensitivity: 0.60, cooldownMs: 180, bandCount: 9 },
+        { shape: 'line', posX: 0.34, posY: 0.50, angle: 0,  color: '#58ff7a', voice: 'kalimba', octaveOffset: 1,  mode: 'bright', sensitivity: 0.58, cooldownMs: 170, bandCount: 8 },
+        { shape: 'line', posX: 0.50, posY: 0.74, angle: 90, color: '#ff2bd6', voice: 'subBass', octaveOffset: -1, mode: 'motion', sensitivity: 0.56, cooldownMs: 240, bandCount: 5 },
       ],
     },
     {
       id: 'nujabes',
-      name: 'Nujabes',
+      name: 'Tokyo Lofi',
+      tier: 'free',
       genre: 'jazz',
       genreLabel: 'Jazz',
-      note: 'Lofi Tokyo jazz-hop · Ab Major Rhodes, Nylon Guitar, Woodblock & Tape Air',
+      note: 'Lofi jazz-hop · Ab Major Rhodes, Nylon Guitar, Woodblock & Tape Air',
       scale: 'major9',
-      root: 8, // Ab
+      root: 8,
       octave: 3,
       quantize: '8',
       bpm: 90,
@@ -812,19 +845,20 @@
       previewVoice: 'rhodes',
       artworkVoices: ['celesta', 'rhodes', 'analogPluck', 'feltPiano', 'kalimba', 'percussion', 'subBass'],
       playheads: [
-        { shape: 'line', posX: 0.68, posY: 0.50, angle: 0, color: '#ff2bd6', voice: 'rhodes',      octaveOffset: 0, mode: 'motion', sensitivity: 0.58, cooldownMs: 220, bandCount: 9 },
-        { shape: 'line', posX: 0.34, posY: 0.50, angle: 0, color: '#ffb800', voice: 'analogPluck', octaveOffset: 0, mode: 'motion', sensitivity: 0.54, cooldownMs: 260, bandCount: 8 },
-        { shape: 'line', posX: 0.50, posY: 0.72, angle: 90, color: '#00e5ff', voice: 'percussion', octaveOffset: 0, mode: 'motion', sensitivity: 0.54, cooldownMs: 200, bandCount: 6 },
+        { shape: 'line', posX: 0.68, posY: 0.50, angle: 0,  color: '#ff2bd6', voice: 'rhodes',      octaveOffset: 0, mode: 'motion', sensitivity: 0.58, cooldownMs: 220, bandCount: 9 },
+        { shape: 'line', posX: 0.34, posY: 0.50, angle: 0,  color: '#ffb800', voice: 'analogPluck', octaveOffset: 0, mode: 'motion', sensitivity: 0.54, cooldownMs: 260, bandCount: 8 },
+        { shape: 'line', posX: 0.50, posY: 0.72, angle: 90, color: '#00e5ff', voice: 'percussion',  octaveOffset: 0, mode: 'motion', sensitivity: 0.54, cooldownMs: 200, bandCount: 6 },
       ],
     },
     {
       id: 'badbadnotgood',
-      name: 'BADBADNOTGOOD',
+      name: 'Toronto Neo-Jazz',
+      tier: 'pro',
       genre: 'jazz',
       genreLabel: 'Jazz',
-      note: 'Smoky Toronto neo-jazz · G Minor Rhodes, Horn, Sub & dusty percussion',
+      note: 'Smoky neo-jazz · G Minor Rhodes, Horn, Sub & dusty percussion',
       scale: 'minor9',
-      root: 7, // G
+      root: 7,
       octave: 3,
       quantize: '8',
       bpm: 96,
@@ -845,12 +879,13 @@
     /* ==================== 7. AMBIENT & ELECTRONIC (6) ==================== */
     {
       id: 'brianEno',
-      name: 'Brian Eno',
+      name: 'Airport Drift',
+      tier: 'free',
       genre: 'electronic',
       genreLabel: 'Ambient',
-      note: 'Music for Airports · Sparse Rhodes, Choir & floating Drone',
+      note: 'Generative ambient · Sparse Rhodes, Choir & floating Drone',
       scale: 'major9',
-      root: 3, // Eb
+      root: 3,
       octave: 3,
       quantize: 'off',
       bpm: 76,
@@ -869,12 +904,13 @@
     },
     {
       id: 'fredAgain',
-      name: 'Fred Again..',
+      name: 'UK Garage Chops',
+      tier: 'pro',
       genre: 'electronic',
       genreLabel: 'Electronic',
-      note: 'Emotional UK garage chops · Rhodes, Choir, Woodblock & Sub @ 130 BPM',
+      note: 'Emotional UK garage · Rhodes, Choir, Woodblock & Sub @ 130 BPM',
       scale: 'pentatonicMinor',
-      root: 10, // Bb
+      root: 10,
       octave: 3,
       quantize: '16',
       bpm: 130,
@@ -894,12 +930,13 @@
     },
     {
       id: 'aphexTwin',
-      name: 'Aphex Twin (SAW II)',
+      name: 'Ambient Works II',
+      tier: 'pro',
       genre: 'electronic',
       genreLabel: 'Electronic',
       note: 'Hypnotic Hirajoshi tape loops · Radar Koto, Kalimba & heavy Tape Air',
       scale: 'hirajoshi',
-      root: 6, // F#
+      root: 6,
       octave: 3,
       quantize: 'off',
       bpm: 94,
@@ -918,12 +955,13 @@
     },
     {
       id: 'boardsOfCanada',
-      name: 'Boards of Canada',
+      name: 'VHS Tape Drift',
+      tier: 'pro',
       genre: 'electronic',
       genreLabel: 'Ambient',
-      note: 'Nostalgic VHS tape drift · E Dorian Rhodes, Choir, Kalimba & rich Tape Air',
+      note: 'Nostalgic analog VHS · E Dorian Rhodes, Choir, Kalimba & rich Tape Air',
       scale: 'dorian',
-      root: 4, // E
+      root: 4,
       octave: 3,
       quantize: '8',
       bpm: 92,
@@ -942,12 +980,13 @@
     },
     {
       id: 'fourTet',
-      name: 'Four Tet',
+      name: 'London Micro-House',
+      tier: 'pro',
       genre: 'electronic',
       genreLabel: 'Electronic',
-      note: 'Textural London micro-house · 1/16 Harp, Kalimba, Woodblock & Sub @ 126',
+      note: 'Textural folktronica · 1/16 Harp, Kalimba, Woodblock & Sub @ 126',
       scale: 'pentatonicMinor',
-      root: 9, // A
+      root: 9,
       octave: 3,
       quantize: '16',
       bpm: 126,
@@ -960,19 +999,20 @@
       previewVoice: 'kalimba',
       artworkVoices: ['harp', 'kalimba', 'koto', 'rhodes', 'percussion', 'percussion', 'subBass'],
       playheads: [
-        { shape: 'line', posX: 0.68, posY: 0.50, angle: 0,  color: '#58ff7a', voice: 'harp',       octaveOffset: 0,  mode: 'motion', sensitivity: 0.60, cooldownMs: 160, bandCount: 9 },
-        { shape: 'line', posX: 0.32, posY: 0.50, angle: 0,  color: '#ff2bd6', voice: 'kalimba',    octaveOffset: 1,  mode: 'motion', sensitivity: 0.58, cooldownMs: 160, bandCount: 8 },
-        { shape: 'line', posX: 0.50, posY: 0.72, angle: 90, color: '#00e5ff', voice: 'percussion', octaveOffset: 0,  mode: 'motion', sensitivity: 0.56, cooldownMs: 150, bandCount: 6 },
+        { shape: 'line', posX: 0.68, posY: 0.50, angle: 0,  color: '#58ff7a', voice: 'harp',       octaveOffset: 0, mode: 'motion', sensitivity: 0.60, cooldownMs: 160, bandCount: 9 },
+        { shape: 'line', posX: 0.32, posY: 0.50, angle: 0,  color: '#ff2bd6', voice: 'kalimba',    octaveOffset: 1, mode: 'motion', sensitivity: 0.58, cooldownMs: 160, bandCount: 8 },
+        { shape: 'line', posX: 0.50, posY: 0.72, angle: 90, color: '#00e5ff', voice: 'percussion', octaveOffset: 0, mode: 'motion', sensitivity: 0.56, cooldownMs: 150, bandCount: 6 },
       ],
     },
     {
       id: 'jonHopkins',
-      name: 'Jon Hopkins',
+      name: 'Singularity Pulse',
+      tier: 'pro',
       genre: 'electronic',
       genreLabel: 'Electronic',
-      note: 'Singularity hypnotic pulse · F# Minor Radar Piano, Celesta & Sub Bass',
+      note: 'Hypnotic nocturnal radar · F# Minor Piano, Celesta & Sub Bass',
       scale: 'minor9',
-      root: 6, // F#
+      root: 6,
       octave: 3,
       quantize: '16',
       bpm: 122,
