@@ -1763,18 +1763,41 @@ kbd {
 }
 
 @media (max-width: 640px) {
-  .topbar { padding: 8px 10px; gap: 8px; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    gap: 8px;
+  }
   .brand h1 { font-size: 13px; }
   .studio-pill { display: none; }
-  .topbar-actions { gap: 4px; flex-wrap: wrap; }
+  .v-sep, #zenToggleBtn, #helpBtn, #recordLoopBtn { display: none; }
+  .topbar-actions { gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
   .topbar-actions .btn { height: 28px; padding: 0 8px; font-size: 11px; }
-  .mode-btn { padding: 5px 9px; font-size: 11px; gap: 5px; }
-  .stage-column { padding: 8px 10px 10px; }
-  .stage-viewport { min-height: 240px; }
+  .btn-pro-pill { height: 28px; padding: 0 9px; font-size: 10.5px; }
+  .mode-dock { width: 100%; justify-content: center; order: 3; }
+  .mode-btn { padding: 5px 10px; font-size: 11.5px; gap: 5px; flex: 1; justify-content: center; }
+  .stage-column { padding: 8px 10px 10px; gap: 8px; }
+  .stage-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .stage-toolbar::-webkit-scrollbar { display: none; }
+  .stage-toolbar-left, .stage-toolbar-right { flex-shrink: 0; }
+  .stage-viewport { min-height: 220px; }
+  #stageCanvas { touch-action: none; }
   .stage-container.aspect-9-16 { height: 460px; }
   .stage-container.aspect-1-1 { width: 100%; height: auto; }
   .transport-bar { padding: 7px 9px; gap: 8px; flex-wrap: wrap; }
   .spectrum-canvas { display: none; }
   .note-ticker { min-width: 0; width: 100%; justify-content: flex-start; }
   .phone-qr-layout { grid-template-columns: 1fr; justify-items: center; }
+  .upgrade-tiers { grid-template-columns: 1fr; }
+  .modal-card { max-height: 90vh; overflow-y: auto; }
 }

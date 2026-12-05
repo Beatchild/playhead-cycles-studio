@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://beatchild.github.io/playhead-cycles-studio/sitemap.xml
