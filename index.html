@@ -300,13 +300,20 @@
             <div class="card" id="composerCard">
               <div class="card-header">
                 <h2>Composer Styles</h2>
-                <span id="composerCountBadge" class="status-chip">12 Artists</span>
+                <div class="composer-header-right">
+                  <button id="composerRandomBtn" class="btn-mini" title="Pick a random composer from the current filter">🎲 Random</button>
+                  <span id="composerCountBadge" class="status-chip">40 Artists</span>
+                </div>
               </div>
+              <input type="search" id="composerSearchInput" class="composer-search" placeholder="Search composer, genre or instrument…" autocomplete="off" />
               <div class="genre-pills" id="composerGenrePills" role="group" aria-label="Composer style categories">
                 <button class="genre-pill active" data-genre="all">All</button>
+                <button class="genre-pill" data-genre="classical">Classical</button>
+                <button class="genre-pill" data-genre="georgian">Georgian</button>
                 <button class="genre-pill" data-genre="neoclassical">Neoclassical</button>
                 <button class="genre-pill" data-genre="minimalism">Minimal</button>
-                <button class="genre-pill" data-genre="ambient">Ambient</button>
+                <button class="genre-pill" data-genre="cinema">Cinema</button>
+                <button class="genre-pill" data-genre="jazz">Jazz</button>
                 <button class="genre-pill" data-genre="electronic">Electronic</button>
               </div>
               <div class="composer-grid" id="composerGrid"></div>

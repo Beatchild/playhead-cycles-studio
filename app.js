@@ -105,6 +105,8 @@
   // Composer Styles Browser
   const composerCard = document.getElementById('composerCard');
   const composerCountBadge = document.getElementById('composerCountBadge');
+  const composerRandomBtn = document.getElementById('composerRandomBtn');
+  const composerSearchInput = document.getElementById('composerSearchInput');
   const composerGenrePills = document.getElementById('composerGenrePills');
   const composerGrid = document.getElementById('composerGrid');
   const composerNoteBar = document.getElementById('composerNoteBar');
@@ -379,20 +381,39 @@
 
   /* -------------------- Composer & Musician Style Profiles -------------------- */
   let activeComposerGenre = 'all';
+  let activeComposerQuery = '';
   const COMPOSER_DEFAULT_NOTE = 'Choose a composer to reshape harmony, instruments & film feel';
 
-  function renderComposerGrid(genre = activeComposerGenre) {
+  function getFilteredComposers(genre = activeComposerGenre, query = activeComposerQuery) {
+    const q = String(query || '').trim().toLowerCase();
+    return COMPOSER_STYLES.filter((c) => {
+      if (genre !== 'all' && c.genre !== genre) return false;
+      if (!q) return true;
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.genreLabel.toLowerCase().includes(q) ||
+        c.genre.toLowerCase().includes(q) ||
+        c.note.toLowerCase().includes(q)
+      );
+    });
+  }
+
+  function renderComposerGrid(genre = activeComposerGenre, query = activeComposerQuery) {
     if (!composerGrid) return;
     activeComposerGenre = genre;
-    const list = genre === 'all'
-      ? COMPOSER_STYLES
-      : COMPOSER_STYLES.filter((c) => c.genre === genre);
+    activeComposerQuery = query;
+    const list = getFilteredComposers(genre, query);
 
     if (composerCountBadge) {
       composerCountBadge.textContent = `${list.length} ${list.length === 1 ? 'Artist' : 'Artists'}`;
     }
 
     composerGrid.innerHTML = '';
+    if (!list.length) {
+      composerGrid.innerHTML = '<div class="composer-empty">No matching composers</div>';
+      return;
+    }
+
     list.forEach((comp) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -2009,6 +2030,22 @@
   scrubber.addEventListener('pointerup', () => { state.scrubbing = false; });
 
   // Composer Styles Browser
+  if (composerSearchInput) {
+    composerSearchInput.addEventListener('input', () => {
+      renderComposerGrid(activeComposerGenre, composerSearchInput.value);
+    });
+  }
+
+  if (composerRandomBtn) {
+    composerRandomBtn.addEventListener('click', () => {
+      const pool = getFilteredComposers(activeComposerGenre, activeComposerQuery);
+      if (!pool.length) return;
+      const others = pool.length > 1 ? pool.filter((c) => c.id !== state.activeComposerId) : pool;
+      const pick = others[Math.floor(Math.random() * others.length)];
+      if (pick) applyComposerStyle(pick.id);
+    });
+  }
+
   if (composerGenrePills) {
     composerGenrePills.addEventListener('click', (e) => {
       const btn = e.target.closest('.genre-pill');
@@ -2016,7 +2053,7 @@
       composerGenrePills.querySelectorAll('.genre-pill').forEach((b) => {
         b.classList.toggle('active', b === btn);
       });
-      renderComposerGrid(btn.dataset.genre);
+      renderComposerGrid(btn.dataset.genre, activeComposerQuery);
     });
   }
 
