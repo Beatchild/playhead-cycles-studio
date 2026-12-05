@@ -20,6 +20,7 @@
   const { ArtworkCyclesEngine, CLIP_THEMES } = window.PlayheadArtwork;
   const { ChessMusicEngine } = window.PlayheadChess;
   const { MetroMusicEngine } = window.PlayheadMetro;
+  const { COMPOSER_STYLES } = window.PlayheadComposers || { COMPOSER_STYLES: [] };
 
   const audio = new PlayheadAudioEngine();
   const midiRecorder = new MidiRecorder();
@@ -100,6 +101,13 @@
   const artworkPanels = document.getElementById('artworkPanels');
   const chessPanels = document.getElementById('chessPanels');
   const metroPanels = document.getElementById('metroPanels');
+
+  // Composer Styles Browser
+  const composerCard = document.getElementById('composerCard');
+  const composerCountBadge = document.getElementById('composerCountBadge');
+  const composerGenrePills = document.getElementById('composerGenrePills');
+  const composerGrid = document.getElementById('composerGrid');
+  const composerNoteBar = document.getElementById('composerNoteBar');
 
   const recordVideoBtn = document.getElementById('recordVideoBtn');
   const recordBtnLabel = document.getElementById('recordBtnLabel');
@@ -229,6 +237,7 @@
     isRecordingWav: false,
     quantize: 'off',     // 'off' | '16' | '8' | '4'
     bpm: 116,
+    activeComposerId: null,
     playheads: [],
     selectedId: null,
     draggingId: null,
@@ -368,8 +377,111 @@
     syncAllFaders();
   }
 
+  /* -------------------- Composer & Musician Style Profiles -------------------- */
+  let activeComposerGenre = 'all';
+  const COMPOSER_DEFAULT_NOTE = 'Choose a composer to reshape harmony, instruments & film feel';
+
+  function renderComposerGrid(genre = activeComposerGenre) {
+    if (!composerGrid) return;
+    activeComposerGenre = genre;
+    const list = genre === 'all'
+      ? COMPOSER_STYLES
+      : COMPOSER_STYLES.filter((c) => c.genre === genre);
+
+    if (composerCountBadge) {
+      composerCountBadge.textContent = `${list.length} ${list.length === 1 ? 'Artist' : 'Artists'}`;
+    }
+
+    composerGrid.innerHTML = '';
+    list.forEach((comp) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'composer-btn' + (comp.id === state.activeComposerId ? ' active' : '');
+      btn.dataset.composer = comp.id;
+      btn.title = comp.note;
+      btn.innerHTML = `<span class="composer-name">${comp.name}</span><span class="composer-tag">${comp.genreLabel}</span>`;
+      composerGrid.appendChild(btn);
+    });
+  }
+
+  function clearComposerSelection() {
+    if (!state.activeComposerId) return;
+    state.activeComposerId = null;
+    if (composerNoteBar) composerNoteBar.textContent = COMPOSER_DEFAULT_NOTE;
+    renderComposerGrid(activeComposerGenre);
+  }
+
+  function applyComposerStyle(composerId) {
+    const comp = COMPOSER_STYLES.find((c) => c.id === composerId);
+    if (!comp) return;
+
+    state.activeComposerId = comp.id;
+
+    // Clear basic Video preset & Artwork ensemble highlights since composer profile drives both
+    presetGrid.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+    artEnsembleSelector.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+
+    // Harmony & Rhythm
+    scaleSelect.value = comp.scale;
+    audio.setScale(comp.scale);
+    rootSelect.value = String(comp.root);
+    audio.setRootSemitone(comp.root);
+    octaveSelect.value = String(comp.octave);
+    audio.setBaseOctave(comp.octave);
+    state.quantize = comp.quantize;
+    quantizeSelect.value = comp.quantize;
+    state.bpm = comp.bpm;
+    bpmSlider.value = String(comp.bpm);
+    bpmVal.textContent = `${comp.bpm} BPM`;
+
+    // Space, Tape Texture, Drone & Film Feel
+    const revPct = Math.round(comp.reverb * 100);
+    reverbSlider.value = String(revPct);
+    reverbVal.textContent = `${revPct}%`;
+    audio.setReverb(comp.reverb);
+
+    const delPct = Math.round(comp.delay * 100);
+    delaySlider.value = String(delPct);
+    delayVal.textContent = `${delPct}%`;
+    audio.setDelay(comp.delay);
+
+    const airPct = Math.round(comp.tapeAir * 100);
+    tapeAirSlider.value = String(airPct);
+    tapeAirVal.textContent = `${airPct}%`;
+    audio.setTapeTexture(comp.tapeAir);
+
+    droneToggle.checked = !!comp.drone;
+    audio.setDroneEnabled(!!comp.drone);
+    driftToggle.checked = !!comp.drift;
+    audio.setHarmonicDrift(!!comp.drift);
+
+    state.filmGrade = comp.filmGrade;
+    filmGradeSelect.value = comp.filmGrade;
+
+    // Video Playheads Choreography
+    if (Array.isArray(comp.playheads) && comp.playheads.length) {
+      state.playheads = comp.playheads.map((p) => createPlayhead(p));
+      state.selectedId = state.playheads[0].id;
+      syncInspectorToSelected();
+    }
+
+    // Artwork + DAW 7-Track Orchestration
+    if (Array.isArray(comp.artworkVoices)) {
+      artworkEngine.setTrackVoices(comp.artworkVoices);
+      renderArtworkTrackMixer();
+    }
+
+    if (composerNoteBar) composerNoteBar.textContent = comp.note;
+    renderComposerGrid(activeComposerGenre);
+    syncAllFaders();
+    updateHarmonyLabel();
+    previewVoice(comp.previewVoice || 'feltPiano');
+    showToast(`Composer Style: ${comp.name}`);
+  }
+
   /* -------------------- Presets -------------------- */
   function applyPreset(name) {
+    clearComposerSelection();
     presetGrid.querySelectorAll('.preset-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.preset === name);
     });
@@ -659,6 +771,7 @@
     chessSelector.classList.toggle('hidden', mode !== 'chess');
     metroSelector.classList.toggle('hidden', mode !== 'metro');
 
+    if (composerCard) composerCard.classList.toggle('hidden', mode !== 'video' && mode !== 'artwork');
     videoPanels.classList.toggle('hidden', mode !== 'video');
     artworkPanels.classList.toggle('hidden', mode !== 'artwork');
     chessPanels.classList.toggle('hidden', mode !== 'chess');
@@ -1895,6 +2008,25 @@
   });
   scrubber.addEventListener('pointerup', () => { state.scrubbing = false; });
 
+  // Composer Styles Browser
+  if (composerGenrePills) {
+    composerGenrePills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.genre-pill');
+      if (!btn || !btn.dataset.genre) return;
+      composerGenrePills.querySelectorAll('.genre-pill').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderComposerGrid(btn.dataset.genre);
+    });
+  }
+
+  if (composerGrid) {
+    composerGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.composer-btn');
+      if (btn && btn.dataset.composer) applyComposerStyle(btn.dataset.composer);
+    });
+  }
+
   // Video Inspector
   presetGrid.addEventListener('click', (e) => { const b = e.target.closest('.preset-btn'); if (b && b.dataset.preset) applyPreset(b.dataset.preset); });
   addPlayheadBtn.addEventListener('click', () => {
@@ -1933,6 +2065,7 @@
   let inspireIdx = 0;
 
   inspireBtn.addEventListener('click', () => {
+    clearComposerSelection();
     const rec = INSPIRE_RECIPES[inspireIdx % INSPIRE_RECIPES.length];
     inspireIdx++;
     if (state.sourceType === 'demo') selectDemoScene(rec.scene, false);
@@ -2192,6 +2325,7 @@
   });
 
   // Boot
+  renderComposerGrid('all');
   applyPreset('classic');
   setAspectRatio('16:9');
   syncAllFaders();

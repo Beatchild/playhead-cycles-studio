@@ -296,6 +296,25 @@
         <div class="inspector-scroll">
           <!-- TAB 1: COMPOSE (Mode-specific controls) -->
           <div id="itabCompose" class="itab-pane">
+            <!-- Composer & Musician Style Profiles (Video & Artwork Modes) -->
+            <div class="card" id="composerCard">
+              <div class="card-header">
+                <h2>Composer Styles</h2>
+                <span id="composerCountBadge" class="status-chip">12 Artists</span>
+              </div>
+              <div class="genre-pills" id="composerGenrePills" role="group" aria-label="Composer style categories">
+                <button class="genre-pill active" data-genre="all">All</button>
+                <button class="genre-pill" data-genre="neoclassical">Neoclassical</button>
+                <button class="genre-pill" data-genre="minimalism">Minimal</button>
+                <button class="genre-pill" data-genre="ambient">Ambient</button>
+                <button class="genre-pill" data-genre="electronic">Electronic</button>
+              </div>
+              <div class="composer-grid" id="composerGrid"></div>
+              <div class="composer-dna-note" id="composerNoteBar">
+                Choose a composer to reshape harmony, instruments &amp; film feel
+              </div>
+            </div>
+
             <!-- 1. VIDEO MODE -->
             <div id="videoPanels" class="mode-panels">
               <div class="card">
@@ -615,13 +634,17 @@
                   <div class="inline-selects">
                     <select id="rootSelect">
                       <option value="0" selected>C</option>
+                      <option value="1">C#</option>
                       <option value="2">D</option>
                       <option value="3">Eb</option>
                       <option value="4">E</option>
                       <option value="5">F</option>
+                      <option value="6">F#</option>
                       <option value="7">G</option>
+                      <option value="8">Ab</option>
                       <option value="9">A</option>
                       <option value="10">Bb</option>
+                      <option value="11">B</option>
                     </select>
                     <select id="octaveSelect">
                       <option value="2">2</option>
@@ -905,6 +928,7 @@
   <script src="artwork-mode.js"></script>
   <script src="chess-mode.js"></script>
   <script src="metro-mode.js"></script>
+  <script src="composers.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

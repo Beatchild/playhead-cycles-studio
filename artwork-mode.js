@@ -78,6 +78,11 @@
         koto:     ['koto', 'harp', 'kalimba', 'koto', 'warmBrass', 'percussion', 'subBass'],
       };
       const voices = maps[ensembleId] || maps.chamber;
+      this.setTrackVoices(voices);
+    }
+
+    setTrackVoices(voices) {
+      if (!Array.isArray(voices)) return;
       this.tracks.forEach((tr, i) => {
         if (voices[i]) tr.voice = voices[i];
       });
