@@ -523,7 +523,7 @@
     const list = getFilteredComposers(genre, query);
 
     if (composerCountBadge) {
-      composerCountBadge.textContent = `${list.length} ${list.length === 1 ? 'Artist' : 'Artists'}`;
+      composerCountBadge.textContent = `${list.length} ${list.length === 1 ? 'Style' : 'Styles'}`;
     }
 
     composerGrid.innerHTML = '';
@@ -1644,8 +1644,8 @@
       const x = 4 + i * (barW + 1);
       const y = (sh - bh) * 0.5;
       const grad = specCtx.createLinearGradient(0, y, 0, y + bh);
-      grad.addColorStop(0, '#ff2bd6');
-      grad.addColorStop(1, '#00e5ff');
+      grad.addColorStop(0, '#ff4d1c');
+      grad.addColorStop(1, '#e4e4e7');
       specCtx.fillStyle = state.isPlaying ? grad : 'rgba(255,255,255,0.12)';
       specCtx.fillRect(x, y, barW, bh);
     }
@@ -1708,7 +1708,7 @@
     const isPro = info.plan === 'pro';
     if (planBtn && planBtnLabel) {
       planBtn.classList.toggle('is-pro', isPro);
-      planBtnLabel.textContent = isPro ? '★ PRO' : '✦ Upgrade Pro';
+      planBtnLabel.textContent = isPro ? 'PRO' : 'Upgrade Pro';
     }
     if (upgradePlanArea) upgradePlanArea.classList.toggle('hidden', isPro);
     if (proActiveBox) proActiveBox.classList.toggle('hidden', !isPro);

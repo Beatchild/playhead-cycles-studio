@@ -43,20 +43,19 @@
 
   <!-- Hero Section -->
   <section class="hero">
-    <div class="hero-glow" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div>
-        <div class="eyebrow" data-i18n="eyebrow">✦ Browser + Windows &amp; macOS Studio · Runs 100% Locally</div>
-        <h1 data-i18n-html="heroTitle">Turn motion into <span class="grad-text">cinema-grade music.</span></h1>
+        <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="eyebrow">Web · Windows · macOS — 100% Local Audio Engine</span></div>
+        <h1 data-i18n-html="heroTitle">Turn motion into <span class="accent-word">cinema music.</span></h1>
         <p class="hero-sub" data-i18n="heroSub">
-          Place luminous playheads over any video, painting, chess game, live phone camera, or subway map — and compose instantly with 14 real studio multi-sampled instruments &amp; 40 curated styles.
+          Place optical playheads over any video, painting, chess game, live phone camera, or subway map — and compose in real time with 14 multi-sampled studio instruments and 40 curated styles.
         </p>
         <div class="hero-cta">
           <a href="studio.html" class="btn btn-primary btn-lg" data-i18n="ctaLaunch">Launch Studio Free →</a>
-          <a href="#pricing" class="btn btn-lg" data-i18n="ctaPricing">View Pro &amp; Desktop</a>
+          <a href="#pricing" class="btn btn-lg" data-i18n="ctaPricing">Pricing &amp; Desktop</a>
         </div>
         <div class="hero-stats">
-          <div class="hero-stat-item"><strong>4</strong><span data-i18n="statModes">Studio Modes</span></div>
+          <div class="hero-stat-item"><strong>04</strong><span data-i18n="statModes">Studio Modes</span></div>
           <div class="hero-stat-item"><strong>40</strong><span data-i18n="statStyles">Curated Styles</span></div>
           <div class="hero-stat-item"><strong>14</strong><span data-i18n="statInst">Real Instruments</span></div>
           <div class="hero-stat-item"><strong>MP4·WAV</strong><span>+ DAW MIDI</span></div>
@@ -72,9 +71,9 @@
           <div class="hero-stage-toprow">
             <div class="hero-audio-controls">
               <button id="heroSoundBtn" class="hero-sound-btn" type="button">
-                <span id="heroSoundLabel">▶ Listen Live</span>
+                <span id="heroSoundLabel">Listen Live</span>
               </button>
-              <span id="heroNoteChip" class="hero-note-chip">Ready</span>
+              <span id="heroNoteChip" class="hero-note-chip">IDLE</span>
             </div>
             <span class="hero-aspect-tag"><span class="live-dot"></span>16:9 · 9:16 · 1:1</span>
           </div>
@@ -93,52 +92,33 @@
   <section class="section" id="modes">
     <div class="container">
       <div class="section-head">
-        <h2 data-i18n="modesHeading">Four complete audio-visual instruments in one studio</h2>
-        <p data-i18n="modesSub">Built for film composers, visual artists, Reels/TikTok creators, and electronic producers.</p>
+        <div>
+          <div class="section-kicker">01 / Instruments</div>
+          <h2 data-i18n="modesHeading">Four audio-visual instruments in one workstation</h2>
+        </div>
+        <p data-i18n="modesSub">Built for film composers, visual artists, Reels creators, and electronic producers.</p>
       </div>
       <div class="grid-4">
         <article class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="4" width="20" height="16" rx="2.5" />
-              <line x1="15" y1="4" x2="15" y2="20" stroke="#ff2bd6" stroke-width="2.2" />
-            </svg>
-          </div>
+          <span class="feature-num">01</span>
           <h3>Video Playhead</h3>
           <p>Drop any MP4, stream YouTube or your phone camera live, and place up to 4 angled lines or rotating radars to turn motion into harmony.</p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="18" height="18" rx="2.5" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="12" y1="3" x2="12" y2="21" stroke="#ff2bd6" stroke-width="2" />
-            </svg>
-          </div>
+          <span class="feature-num">02</span>
           <h3>Artwork + DAW</h3>
           <p>Upload any painting or photo — our optical scanner converts brushstrokes into a 7-track Ableton-style MIDI arrangement with live clip muting.</p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="18" height="18" rx="2.5" />
-              <path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke-opacity="0.45" />
-              <rect x="9" y="9" width="6" height="6" fill="#ff2bd6" stroke="none" />
-            </svg>
-          </div>
+          <span class="feature-num">03</span>
           <h3>Music of Chess</h3>
           <p>Paste any Chess.com or Lichess PGN and hear grandmaster games transformed into Eb/G jazz chords, graphic scores, and live piano rolls.</p>
         </article>
 
         <article class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="7" />
-              <line x1="2" y1="12" x2="22" y2="12" stroke="#ff2bd6" stroke-width="2.2" />
-            </svg>
-          </div>
+          <span class="feature-num">04</span>
           <h3>Underground Metro</h3>
           <p>Live generative time-lapse of London Underground's 12 lines &amp; Tbilisi Metro — every train arrival triggers a calibrated melodic tone.</p>
         </article>
@@ -150,8 +130,11 @@
   <section class="section" id="gallery">
     <div class="container">
       <div class="section-head">
-        <h2 data-i18n="galleryHeading">Try a live studio composition in 1 click</h2>
-        <p data-i18n="gallerySub">Every card opens the exact harmony, camera grade, and playhead setup straight inside the Studio.</p>
+        <div>
+          <div class="section-kicker">02 / Featured Patches</div>
+          <h2 data-i18n="galleryHeading">Open a live studio composition in one click</h2>
+        </div>
+        <p data-i18n="gallerySub">Every card loads the exact harmony, film grade, and playhead setup straight inside the Studio.</p>
       </div>
       <div class="gallery-grid" id="featuredGallery"></div>
     </div>
@@ -161,8 +144,11 @@
   <section class="section" id="styles">
     <div class="container">
       <div class="section-head">
-        <h2 data-i18n="stylesHeading">40 Signature Styles · 14 Studio Instruments</h2>
-        <p data-i18n="stylesSub">Reshape harmony, scale, BPM-synced stereo delay, concert hall reverb, film grade, and multi-track instrumentation in a single click.</p>
+        <div>
+          <div class="section-kicker">03 / Sound Library</div>
+          <h2 data-i18n="stylesHeading">40 Signature Styles &amp; 14 Studio Instruments</h2>
+        </div>
+        <p data-i18n="stylesSub">Reshape harmony, scale, BPM-synced stereo delay, concert hall reverb, film grade, and multi-track instrumentation instantly.</p>
       </div>
 
       <div class="genre-cloud">
@@ -198,7 +184,10 @@
   <section class="section" id="pricing">
     <div class="container">
       <div class="section-head">
-        <h2 data-i18n="pricingHeading">Simple, creator-friendly pricing</h2>
+        <div>
+          <div class="section-kicker">04 / Pricing</div>
+          <h2 data-i18n="pricingHeading">Simple, creator-friendly pricing</h2>
+        </div>
         <p data-i18n="pricingSub">Start free in your browser with zero sign-up. Upgrade anytime for clean 1080p exports, WAV, MIDI &amp; Desktop Studio.</p>
       </div>
 
@@ -272,7 +261,10 @@
   <section class="section" id="faq">
     <div class="container">
       <div class="section-head">
-        <h2>Frequently asked questions</h2>
+        <div>
+          <div class="section-kicker">05 / Questions</div>
+          <h2>Frequently asked questions</h2>
+        </div>
         <p>Clear answers about commercial licensing, DAW export, and privacy.</p>
       </div>
       <div class="faq-grid">
@@ -331,20 +323,20 @@
           navLegal: 'Legal',
           navActivate: 'Activate Pro',
           navOpen: 'Open Studio',
-          eyebrow: '✦ Browser + Windows & macOS Studio · Runs 100% Locally',
-          heroTitle: 'Turn motion into <span class="grad-text">cinema-grade music.</span>',
-          heroSub: 'Place luminous playheads over any video, painting, chess game, live phone camera, or subway map — and compose instantly with 14 real studio multi-sampled instruments & 40 curated styles.',
+          eyebrow: 'Web · Windows · macOS — 100% Local Audio Engine',
+          heroTitle: 'Turn motion into <span class="accent-word">cinema music.</span>',
+          heroSub: 'Place optical playheads over any video, painting, chess game, live phone camera, or subway map — and compose in real time with 14 multi-sampled studio instruments and 40 curated styles.',
           ctaLaunch: 'Launch Studio Free →',
-          ctaPricing: 'View Pro & Desktop',
-          statModes: 'Generative Modes',
-          statStyles: 'Signature Styles',
-          statInst: 'Real Studio Instruments',
-          modesHeading: 'Four complete audio-visual instruments in one studio',
-          modesSub: 'Built for film composers, visual artists, Reels/TikTok creators, and electronic producers.',
-          galleryHeading: 'Try a live studio composition in 1 click',
-          gallerySub: 'Every card opens the exact harmony, camera grade, and playhead setup straight inside the Studio.',
-          stylesHeading: '40 Signature Styles · 14 Studio Instruments',
-          stylesSub: 'Reshape harmony, scale, BPM-synced stereo delay, concert hall reverb, film grade, and multi-track instrumentation in a single click.',
+          ctaPricing: 'Pricing & Desktop',
+          statModes: 'Studio Modes',
+          statStyles: 'Curated Styles',
+          statInst: 'Real Instruments',
+          modesHeading: 'Four audio-visual instruments in one workstation',
+          modesSub: 'Built for film composers, visual artists, Reels creators, and electronic producers.',
+          galleryHeading: 'Open a live studio composition in one click',
+          gallerySub: 'Every card loads the exact harmony, film grade, and playhead setup straight inside the Studio.',
+          stylesHeading: '40 Signature Styles & 14 Studio Instruments',
+          stylesSub: 'Reshape harmony, scale, BPM-synced stereo delay, concert hall reverb, film grade, and multi-track instrumentation instantly.',
           pricingHeading: 'Simple, creator-friendly pricing',
           pricingSub: 'Start free in your browser with zero sign-up. Upgrade anytime for clean 1080p exports, WAV, MIDI & Desktop Studio.',
         },
@@ -356,9 +348,9 @@
           navPricing: 'ფასები',
           navLegal: 'წესები',
           navActivate: 'Pro აქტივაცია',
-          navOpen: 'სტუდიის გახსნა',
-          eyebrow: '✦ ბრაუზერი + Windows & macOS სტუდია · მუშაობს 100% ლოკალურად',
-          heroTitle: 'გადააქციე მოძრაობა <span class="grad-text">კინო-მუსიკად.</span>',
+          navOpen: 'სტუდია',
+          eyebrow: 'ვები · Windows · macOS — 100% ლოკალური ძრავი',
+          heroTitle: 'გადააქციე მოძრაობა <span class="accent-word">კინო-მუსიკად.</span>',
           heroSub: 'განათავსე მნათობი Playhead-ები ნებისმიერ ვიდეოზე, ნახატზე, ჭადრაკის პარტიაზე, ტელეფონის კამერაზე ან მეტროს რუკაზე — და შექმენი მუსიკა 14 რეალური ინსტრუმენტითა და 40 სტილით.',
           ctaLaunch: 'დაიწყე უფასოდ →',
           ctaPricing: 'Pro და Desktop ვერსია',
@@ -509,10 +501,10 @@
 
       // Interactive Live Hero Sound Engine (real multi-sampled audio synced to Hero canvas!)
       const HERO_STYLES = {
-        berlin:  { scale: 'major9',          root: 0, bpm: 104, rev: 0.46, del: 0.22, v1: 'feltPiano', v2: 'celesta',     c1: '#ff2bd6', c2: '#00e5ff' },
-        tbilisi: { scale: 'dorian',          root: 9, bpm: 74,  rev: 0.72, del: 0.18, v1: 'tapeChoir', v2: 'warmBrass',   c1: '#ffffff', c2: '#ffb800' },
-        marimba: { scale: 'pentatonicMajor', root: 7, bpm: 124, rev: 0.22, del: 0.16, v1: 'marimba',   v2: 'kalimba',     c1: '#00e5ff', c2: '#ff2bd6' },
-        lofi:    { scale: 'major9',          root: 8, bpm: 90,  rev: 0.36, del: 0.24, v1: 'rhodes',    v2: 'analogPluck', c1: '#ffb800', c2: '#ff2bd6' },
+        berlin:  { scale: 'major9',          root: 0, bpm: 104, rev: 0.46, del: 0.22, v1: 'feltPiano', v2: 'celesta',     c1: '#ff4d1c', c2: '#e4e4e7' },
+        tbilisi: { scale: 'dorian',          root: 9, bpm: 74,  rev: 0.72, del: 0.18, v1: 'tapeChoir', v2: 'warmBrass',   c1: '#f4f4f5', c2: '#f59e0b' },
+        marimba: { scale: 'pentatonicMajor', root: 7, bpm: 124, rev: 0.22, del: 0.16, v1: 'marimba',   v2: 'kalimba',     c1: '#ff4d1c', c2: '#38bdf8' },
+        lofi:    { scale: 'major9',          root: 8, bpm: 90,  rev: 0.36, del: 0.24, v1: 'rhodes',    v2: 'analogPluck', c1: '#f59e0b', c2: '#f4f4f5' },
       };
 
       let heroAudio = null;
@@ -549,11 +541,11 @@
           applyHeroStyle(activeHeroStyle);
           heroAudio.setMuted(false);
           heroSoundBtn.classList.add('playing');
-          heroSoundLabel.textContent = '🔊 Sound On';
+          heroSoundLabel.textContent = 'Audio Live';
         } else if (heroAudio) {
           heroAudio.setMuted(true);
           heroSoundBtn.classList.remove('playing');
-          heroSoundLabel.textContent = '▶ Listen Live';
+          heroSoundLabel.textContent = 'Listen Live';
         }
       }
 
