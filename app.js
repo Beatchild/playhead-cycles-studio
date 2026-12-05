@@ -36,6 +36,19 @@
     deactivateLicense: () => {},
     onChange: () => {},
   };
+  const cloud = window.PlayheadCloud || {
+    isFirebaseConfigured: () => false,
+    getStatus: () => ({ configured: false, ready: false, user: null, patches: [] }),
+    encodePatchToUrl: () => window.location.href,
+    decodePatchFromHash: () => null,
+    saveNamedPatch: async () => null,
+    deletePatch: async () => {},
+    getPatchById: () => null,
+    signInWithGoogle: async () => ({ ok: false, message: 'Cloud unavailable' }),
+    signInWithEmail: async () => ({ ok: false, message: 'Cloud unavailable' }),
+    signOut: async () => {},
+    onChange: () => {},
+  };
 
   const audio = new PlayheadAudioEngine();
   const midiRecorder = new MidiRecorder();
@@ -139,6 +152,30 @@
   const helpBtn = document.getElementById('helpBtn');
   const shortcutsModal = document.getElementById('shortcutsModal');
   const closeShortcutsBtn = document.getElementById('closeShortcutsBtn');
+
+  // Share & Creator Account / Patch Library Modal
+  const sharePatchBtn = document.getElementById('sharePatchBtn');
+  const accountBtn = document.getElementById('accountBtn');
+  const accountModal = document.getElementById('accountModal');
+  const closeAccountModalBtn = document.getElementById('closeAccountModalBtn');
+  const patchNameInput = document.getElementById('patchNameInput');
+  const saveNamedPatchBtn = document.getElementById('saveNamedPatchBtn');
+  const copyShareUrlModalBtn = document.getElementById('copyShareUrlModalBtn');
+  const patchCountMeta = document.getElementById('patchCountMeta');
+  const patchLibraryList = document.getElementById('patchLibraryList');
+  const exportPatchJsonBtn = document.getElementById('exportPatchJsonBtn');
+  const importPatchJsonInput = document.getElementById('importPatchJsonInput');
+  const cloudSignedOutView = document.getElementById('cloudSignedOutView');
+  const cloudSignedInView = document.getElementById('cloudSignedInView');
+  const cloudConfigChip = document.getElementById('cloudConfigChip');
+  const googleSignInBtn = document.getElementById('googleSignInBtn');
+  const authEmailInput = document.getElementById('authEmailInput');
+  const authPasswordInput = document.getElementById('authPasswordInput');
+  const emailSignInBtn = document.getElementById('emailSignInBtn');
+  const cloudAuthMsg = document.getElementById('cloudAuthMsg');
+  const cloudUserName = document.getElementById('cloudUserName');
+  const cloudUserEmail = document.getElementById('cloudUserEmail');
+  const cloudSignOutBtn = document.getElementById('cloudSignOutBtn');
 
   // Pro Upgrade & License Modal
   const planBtn = document.getElementById('planBtn');
@@ -2364,19 +2401,27 @@
     showToast(`✦ Inspired: ${rec.name}`);
   });
 
-  // Save / Load Patch (localStorage)
+  // Save / Load / Share / Export Patch Helpers
   const PATCH_KEY = 'playhead_cycles_saved_patch_v1';
-  savePatchBtn.addEventListener('click', () => {
-    const payload = {
+
+  function serializeCurrentPatch() {
+    return {
+      v: 2,
       scale: audio.scaleKey,
       root: audio.rootSemitone,
       octave: audio.baseOctave,
       bpm: state.bpm,
       quantize: state.quantize,
+      reverb: audio.reverbAmount,
+      delay: audio.delayAmount,
+      tapeAir: audio.tapeAmount,
+      drone: audio.droneEnabled,
+      drift: audio.harmonicDriftEnabled,
       filmGrade: state.filmGrade,
       galleryTitle: state.galleryTitle,
       dockedDaw: state.dockedDaw,
       scene: demoManager.sceneId,
+      artworkVoices: artworkEngine.tracks.map((t) => t.voice),
       playheads: state.playheads.map((p) => ({
         shape: p.shape, posX: p.posX, posY: p.posY, angle: p.angle,
         color: p.color, lineWidth: p.lineWidth, voice: p.voice, octaveOffset: p.octaveOffset,
@@ -2384,8 +2429,251 @@
         cooldownMs: p.analyzer.cooldownMs, bandCount: p.analyzer.bandCount,
       })),
     };
+  }
+
+  function applyPatchData(data) {
+    if (!data || typeof data !== 'object') return false;
+    if (data.scene && state.sourceType === 'demo') selectDemoScene(data.scene, false);
+    if (data.scale) { scaleSelect.value = data.scale; audio.setScale(data.scale); }
+    if (data.root != null) { rootSelect.value = String(data.root); audio.setRootSemitone(data.root); }
+    if (data.octave != null) { octaveSelect.value = String(data.octave); audio.setBaseOctave(data.octave); }
+    if (data.bpm) {
+      state.bpm = data.bpm;
+      bpmSlider.value = String(data.bpm);
+      bpmVal.textContent = `${data.bpm} BPM`;
+      audio.setBpm(data.bpm);
+    }
+    if (data.quantize) { state.quantize = data.quantize; quantizeSelect.value = data.quantize; }
+    if (typeof data.reverb === 'number') {
+      const rp = Math.round(data.reverb * 100);
+      reverbSlider.value = String(rp); reverbVal.textContent = `${rp}%`; audio.setReverb(data.reverb);
+    }
+    if (typeof data.delay === 'number') {
+      const dp = Math.round(data.delay * 100);
+      delaySlider.value = String(dp); delayVal.textContent = `${dp}%`; audio.setDelay(data.delay);
+    }
+    if (typeof data.tapeAir === 'number') {
+      const ap = Math.round(data.tapeAir * 100);
+      tapeAirSlider.value = String(ap); tapeAirVal.textContent = `${ap}%`; audio.setTapeTexture(data.tapeAir);
+    }
+    if (typeof data.drone === 'boolean') { droneToggle.checked = data.drone; audio.setDroneEnabled(data.drone); }
+    if (typeof data.drift === 'boolean') { driftToggle.checked = data.drift; audio.setHarmonicDrift(data.drift); }
+    if (data.filmGrade) { state.filmGrade = data.filmGrade; filmGradeSelect.value = data.filmGrade; }
+    if (data.galleryTitle != null) { state.galleryTitle = data.galleryTitle; galleryTitleInput.value = data.galleryTitle; }
+    if (data.dockedDaw != null) { state.dockedDaw = data.dockedDaw; dockedDawToggle.checked = data.dockedDaw; }
+    if (Array.isArray(data.artworkVoices) && data.artworkVoices.length) {
+      artworkEngine.setTrackVoices(data.artworkVoices);
+      renderArtworkTrackMixer();
+    }
+    if (Array.isArray(data.playheads) && data.playheads.length) {
+      const capped = data.playheads.slice(0, billing.maxPlayheads());
+      state.playheads = capped.map((p) => createPlayhead(p));
+      state.selectedId = state.playheads[0].id;
+    }
+    clearComposerSelection();
+    syncInspectorToSelected();
+    syncAllFaders();
+    updateHarmonyLabel();
+    preloadActiveVoices();
+    return true;
+  }
+
+  async function copyShareLinkForPatch(patchObj, label = 'composition') {
+    const url = cloud.encodePatchToUrl(patchObj);
     try {
-      localStorage.setItem(PATCH_KEY, JSON.stringify(payload));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      showToast(`Copied shareable link for ${label}!`);
+    } catch (_) {
+      window.location.hash = url.slice(url.indexOf('#'));
+      showToast('Share link added to address bar — copy URL to share!');
+    }
+  }
+
+  function renderAccountAndPatchesUI() {
+    const st = cloud.getStatus();
+    if (accountBtn) {
+      accountBtn.classList.toggle('active-live', !!st.user);
+    }
+    if (cloudConfigChip) {
+      cloudConfigChip.textContent = st.configured ? (st.ready ? 'Firebase Ready' : 'Connecting…') : 'Local Mode';
+    }
+    if (cloudSignedOutView) cloudSignedOutView.classList.toggle('hidden', !!st.user);
+    if (cloudSignedInView) cloudSignedInView.classList.toggle('hidden', !st.user);
+    if (st.user) {
+      if (cloudUserName) cloudUserName.textContent = st.user.displayName;
+      if (cloudUserEmail) cloudUserEmail.textContent = st.user.email;
+    }
+    if (patchCountMeta) {
+      const limitLabel = billing.isPro() ? 'Unlimited' : `${st.patches.length}/3 Free`;
+      patchCountMeta.textContent = `${st.patches.length} saved · ${limitLabel}`;
+    }
+    if (!patchLibraryList) return;
+    patchLibraryList.innerHTML = '';
+    if (!st.patches.length) {
+      patchLibraryList.innerHTML = '<div class="patch-lib-empty">No saved patches yet — enter a name above and click Save.</div>';
+      return;
+    }
+    st.patches.forEach((p) => {
+      const row = document.createElement('div');
+      row.className = 'patch-lib-row';
+      row.innerHTML = `
+        <div class="patch-lib-info">
+          <span class="patch-lib-name">${p.name}</span>
+          <span class="patch-lib-tag">${p.synced ? 'Cloud' : 'Local'}</span>
+        </div>
+        <div class="patch-lib-actions">
+          <button type="button" class="btn-mini" data-action="load" data-id="${p.id}">Load</button>
+          <button type="button" class="btn-mini" data-action="share" data-id="${p.id}">Share</button>
+          <button type="button" class="btn-mini danger" data-action="del" data-id="${p.id}" title="Delete">✕</button>
+        </div>
+      `;
+      patchLibraryList.appendChild(row);
+    });
+  }
+
+  if (sharePatchBtn) {
+    sharePatchBtn.addEventListener('click', () => copyShareLinkForPatch(serializeCurrentPatch(), 'current composition'));
+  }
+  if (copyShareUrlModalBtn) {
+    copyShareUrlModalBtn.addEventListener('click', () => copyShareLinkForPatch(serializeCurrentPatch(), 'current composition'));
+  }
+  if (accountBtn && accountModal) {
+    accountBtn.addEventListener('click', () => {
+      renderAccountAndPatchesUI();
+      accountModal.classList.remove('hidden');
+    });
+  }
+  if (closeAccountModalBtn && accountModal) {
+    closeAccountModalBtn.addEventListener('click', () => accountModal.classList.add('hidden'));
+    accountModal.addEventListener('click', (e) => { if (e.target === accountModal) accountModal.classList.add('hidden'); });
+  }
+
+  if (saveNamedPatchBtn) {
+    saveNamedPatchBtn.addEventListener('click', async () => {
+      const existing = cloud.getStatus().patches.length;
+      if (!billing.isPro() && existing >= 3) {
+        if (accountModal) accountModal.classList.add('hidden');
+        openUpgradeModal('Save unlimited compositions & Cloud patches with Studio Pro.');
+        return;
+      }
+      const name = (patchNameInput && patchNameInput.value.trim()) || `Cycle ${existing + 1}`;
+      await cloud.saveNamedPatch(name, serializeCurrentPatch());
+      if (patchNameInput) patchNameInput.value = '';
+      renderAccountAndPatchesUI();
+      showToast(`Saved "${name}"!`);
+    });
+  }
+
+  if (patchLibraryList) {
+    patchLibraryList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const item = cloud.getPatchById(btn.dataset.id);
+      if (!item) return;
+      if (btn.dataset.action === 'load') {
+        applyPatchData(item.data);
+        if (accountModal) accountModal.classList.add('hidden');
+        showToast(`Loaded "${item.name}"!`);
+      } else if (btn.dataset.action === 'share') {
+        copyShareLinkForPatch(item.data, `"${item.name}"`);
+      } else if (btn.dataset.action === 'del') {
+        await cloud.deletePatch(item.id);
+        renderAccountAndPatchesUI();
+      }
+    });
+  }
+
+  if (exportPatchJsonBtn) {
+    exportPatchJsonBtn.addEventListener('click', () => {
+      if (!billing.isPro()) {
+        if (accountModal) accountModal.classList.add('hidden');
+        openUpgradeModal('Exporting .playhead.json preset packs is included in Studio Pro.');
+        return;
+      }
+      const payload = serializeCurrentPatch();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `playhead-patch-${Date.now()}.playhead.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('Exported .playhead.json preset file!');
+    });
+  }
+
+  if (importPatchJsonInput) {
+    importPatchJsonInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (applyPatchData(data)) {
+          if (accountModal) accountModal.classList.add('hidden');
+          showToast(`Imported preset "${file.name}"!`);
+        } else {
+          showToast('Invalid preset JSON file.');
+        }
+      } catch (_) {
+        showToast('Could not read preset JSON file.');
+      }
+      importPatchJsonInput.value = '';
+    });
+  }
+
+  if (googleSignInBtn) {
+    googleSignInBtn.addEventListener('click', async () => {
+      const res = await cloud.signInWithGoogle();
+      if (cloudAuthMsg) {
+        cloudAuthMsg.className = 'license-msg ' + (res.ok ? 'ok' : 'err');
+        cloudAuthMsg.textContent = res.message;
+      }
+      if (res.ok) renderAccountAndPatchesUI();
+    });
+  }
+
+  if (emailSignInBtn) {
+    emailSignInBtn.addEventListener('click', async () => {
+      const email = authEmailInput ? authEmailInput.value.trim() : '';
+      const pass = authPasswordInput ? authPasswordInput.value : '';
+      if (!email || !pass) {
+        if (cloudAuthMsg) { cloudAuthMsg.className = 'license-msg err'; cloudAuthMsg.textContent = 'Enter email and password.'; }
+        return;
+      }
+      const res = await cloud.signInWithEmail(email, pass, false);
+      if (cloudAuthMsg) {
+        cloudAuthMsg.className = 'license-msg ' + (res.ok ? 'ok' : 'err');
+        cloudAuthMsg.textContent = res.message;
+      }
+      if (res.ok) renderAccountAndPatchesUI();
+    });
+  }
+
+  if (cloudSignOutBtn) {
+    cloudSignOutBtn.addEventListener('click', async () => {
+      await cloud.signOut();
+      renderAccountAndPatchesUI();
+      showToast('Signed out of Cloud account.');
+    });
+  }
+
+  cloud.onChange(renderAccountAndPatchesUI);
+
+  savePatchBtn.addEventListener('click', () => {
+    try {
+      localStorage.setItem(PATCH_KEY, JSON.stringify(serializeCurrentPatch()));
       showToast('Studio patch saved to browser storage!');
     } catch (_) {
       showToast('Could not save patch.');
@@ -2396,22 +2684,7 @@
     try {
       const raw = localStorage.getItem(PATCH_KEY);
       if (!raw) { showToast('No saved patch yet — click Save Patch first.'); return; }
-      const data = JSON.parse(raw);
-      if (data.scene && state.sourceType === 'demo') selectDemoScene(data.scene, false);
-      if (data.scale) { scaleSelect.value = data.scale; audio.setScale(data.scale); }
-      if (data.root != null) { rootSelect.value = String(data.root); audio.setRootSemitone(data.root); }
-      if (data.octave != null) { octaveSelect.value = String(data.octave); audio.setBaseOctave(data.octave); }
-      if (data.bpm) { state.bpm = data.bpm; bpmSlider.value = String(data.bpm); bpmVal.textContent = `${data.bpm} BPM`; }
-      if (data.quantize) { state.quantize = data.quantize; quantizeSelect.value = data.quantize; }
-      if (data.filmGrade) { state.filmGrade = data.filmGrade; filmGradeSelect.value = data.filmGrade; }
-      if (data.galleryTitle != null) { state.galleryTitle = data.galleryTitle; galleryTitleInput.value = data.galleryTitle; }
-      if (data.dockedDaw != null) { state.dockedDaw = data.dockedDaw; dockedDawToggle.checked = data.dockedDaw; }
-      if (Array.isArray(data.playheads) && data.playheads.length) {
-        state.playheads = data.playheads.map((p) => createPlayhead(p));
-        state.selectedId = state.playheads[0].id;
-      }
-      syncInspectorToSelected();
-      updateHarmonyLabel();
+      applyPatchData(JSON.parse(raw));
       showToast('Restored saved studio patch!');
     } catch (_) {
       showToast('Could not load saved patch.');
@@ -2589,6 +2862,7 @@
     if (e.key === 'Escape') {
       shortcutsModal.classList.add('hidden');
       youtubeModal.classList.add('hidden');
+      if (accountModal) accountModal.classList.add('hidden');
       closeUpgradeModal();
       closePhoneModal();
       return;
@@ -2618,13 +2892,23 @@
 
   // Boot
   syncPlanUI();
+  renderAccountAndPatchesUI();
   renderComposerGrid('all');
   applyPreset('classic');
   setAspectRatio('16:9');
   syncAllFaders();
-  if (window.location.hash && window.location.hash.startsWith('#upgrade')) {
-    const planHint = window.location.hash.split('-')[1] || null;
-    openUpgradeModal('', planHint);
+  function handleLocationHash() {
+    if (window.location.hash && window.location.hash.startsWith('#patch=')) {
+      const shared = cloud.decodePatchFromHash(window.location.hash);
+      if (shared && applyPatchData(shared)) {
+        showToast('Loaded shared Playhead Cycles composition!');
+      }
+    } else if (window.location.hash && window.location.hash.startsWith('#upgrade')) {
+      const planHint = window.location.hash.split('-')[1] || null;
+      openUpgradeModal('', planHint);
+    }
   }
+  window.addEventListener('hashchange', handleLocationHash);
+  handleLocationHash();
   requestAnimationFrame(loop);
 })();

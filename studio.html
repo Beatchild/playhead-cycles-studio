@@ -118,6 +118,23 @@
           </svg>
         </button>
 
+        <button id="sharePatchBtn" class="btn btn-icon" title="Copy shareable link to this exact composition" aria-label="Share composition link">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+        </button>
+
+        <button id="accountBtn" class="btn btn-icon" title="Creator Account, Cloud Patches &amp; .json Export" aria-label="Creator account">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </button>
+
         <button id="helpBtn" class="btn btn-icon" title="Keyboard Shortcuts &amp; Tips (?)" aria-label="Shortcuts">
           <span style="font-weight:700;font-size:13px;">?</span>
         </button>
@@ -930,6 +947,73 @@
       </div>
     </div>
 
+    <!-- Creator Account, Cloud Sync & Patch Library Modal -->
+    <div id="accountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Creator Account and Patches">
+      <div class="modal-card account-modal-card">
+        <div class="modal-header">
+          <div>
+            <h3>Patches, Share &amp; Cloud Account</h3>
+            <p class="upgrade-sub">Save compositions, copy instant share URLs, or sync with Firebase</p>
+          </div>
+          <button id="closeAccountModalBtn" class="btn-mini">✕</button>
+        </div>
+
+        <div class="field">
+          <label for="patchNameInput">Save Current Composition</label>
+          <div class="io-row">
+            <input type="text" id="patchNameInput" class="text-input" placeholder="e.g. Tbilisi Rain Loop" maxlength="60" />
+            <button id="saveNamedPatchBtn" class="btn btn-play" style="height:30px;padding:0 12px;font-size:12px;">Save</button>
+            <button id="copyShareUrlModalBtn" class="btn btn-subtle" title="Copy shareable URL">Share URL</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="control-row">
+            <label>Saved Patch Library</label>
+            <span id="patchCountMeta" class="val">0 saved</span>
+          </div>
+          <div id="patchLibraryList" class="patch-library-list"></div>
+          <div class="io-row" style="margin-top:4px;">
+            <button id="exportPatchJsonBtn" class="btn btn-subtle" style="flex:1;">Export .json (Pro)</button>
+            <label class="btn btn-subtle" style="flex:1;justify-content:center;cursor:pointer;">
+              <input type="file" id="importPatchJsonInput" accept=".json,application/json" hidden />
+              Import .json
+            </label>
+          </div>
+        </div>
+
+        <div class="cloud-auth-box" id="cloudAuthBox">
+          <div id="cloudSignedOutView">
+            <div class="control-row" style="margin-bottom:6px;">
+              <label>Cloud Sync Account</label>
+              <span id="cloudConfigChip" class="val">Local Mode</span>
+            </div>
+            <button id="googleSignInBtn" class="btn btn-subtle full-width" style="margin-bottom:8px;">
+              Continue with Google (Cloud Sync)
+            </button>
+            <div class="io-row">
+              <input type="email" id="authEmailInput" class="text-input" placeholder="Email" autocomplete="email" />
+              <input type="password" id="authPasswordInput" class="text-input" placeholder="Password" autocomplete="current-password" />
+              <button id="emailSignInBtn" class="btn btn-subtle">Sign In</button>
+            </div>
+            <p id="cloudAuthMsg" class="license-msg">
+              Sign in to sync saved patches &amp; Pro status across devices.
+            </p>
+          </div>
+
+          <div id="cloudSignedInView" class="hidden">
+            <div class="pro-active-row">
+              <div>
+                <strong id="cloudUserName" style="font-size:13px;">Creator</strong>
+                <div id="cloudUserEmail" class="upgrade-sub"></div>
+              </div>
+              <button id="cloudSignOutBtn" class="btn btn-subtle">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Studio Pro Upgrade & License Activation Modal -->
     <div id="upgradeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Upgrade to Studio Pro">
       <div class="modal-card upgrade-modal-card">
@@ -1000,6 +1084,8 @@
 
   <script src="billing-config.js"></script>
   <script src="billing.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="cloud.js"></script>
   <script src="midi.js"></script>
   <script src="webmidi.js"></script>
   <script src="audio.js"></script>
