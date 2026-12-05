@@ -210,6 +210,10 @@
   const tapTempoBtn = document.getElementById('tapTempoBtn');
   const tapeAirSlider = document.getElementById('tapeAirSlider');
   const tapeAirVal = document.getElementById('tapeAirVal');
+  const toneBrightnessSlider = document.getElementById('toneBrightnessSlider');
+  const toneBrightnessVal = document.getElementById('toneBrightnessVal');
+  const voicingSelector = document.getElementById('voicingSelector');
+  const studioLangBtn = document.getElementById('studioLangBtn');
   const filmGradeSelect = document.getElementById('filmGradeSelect');
   const galleryTitleInput = document.getElementById('galleryTitleInput');
 
@@ -320,6 +324,7 @@
     isRecordingWav: false,
     quantize: 'off',     // 'off' | '16' | '8' | '4'
     bpm: 116,
+    voicingMax: 3,       // 1 (Solo) | 2 (Duo) | 3 (Open Chord)
     activeComposerId: null,
     playheads: [],
     selectedId: null,
@@ -1846,7 +1851,8 @@
           const pts = getPlayheadEndpoints(ph.posX, ph.posY, ph.angle, w, videoH, ph.shape);
 
           // Smart open-voicing conductor: keeps simultaneous crossings musical, never muddy
-          const maxVoicesPerCross = (ph.voice === 'subBass' || ph.voice === 'warmBrass' || ph.voice === 'cello') ? 2 : 3;
+          const baseMax = (ph.voice === 'subBass' || ph.voice === 'warmBrass' || ph.voice === 'cello') ? 2 : 3;
+          const maxVoicesPerCross = Math.min(baseMax, state.voicingMax || 3);
           const chosen = selectMusicalTriggers(res.triggers, maxVoicesPerCross);
           const qDelay = getQuantizeDelaySec(audioNow);
           const strumStep = Math.max(0.022, Math.min(0.044, (60 / state.bpm) * 0.055));
@@ -2868,6 +2874,92 @@
   volumeSlider.addEventListener('input', () => { const v = parseInt(volumeSlider.value, 10); volumeVal.textContent = `${v}%`; audio.setMasterVolume(v / 100); });
   videoAudioSlider.addEventListener('input', () => { const v = parseInt(videoAudioSlider.value, 10); videoAudioVal.textContent = `${v}%`; audio.setVideoAudioMix(v / 100); });
   tapeAirSlider.addEventListener('input', () => { const v = parseInt(tapeAirSlider.value, 10); tapeAirVal.textContent = `${v}%`; audio.setTapeTexture(v / 100); });
+  if (toneBrightnessSlider) {
+    toneBrightnessSlider.addEventListener('input', () => {
+      const v = parseInt(toneBrightnessSlider.value, 10);
+      if (toneBrightnessVal) toneBrightnessVal.textContent = `${v}%`;
+      audio.setToneBrightness(v / 100);
+    });
+  }
+  if (voicingSelector) {
+    voicingSelector.addEventListener('click', (e) => {
+      const b = e.target.closest('.seg-btn');
+      if (!b || !b.dataset.voicing) return;
+      state.voicingMax = parseInt(b.dataset.voicing, 10) || 3;
+      voicingSelector.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+    });
+  }
+
+  // Synced EN / ქარ Language Switcher for Studio Core Chrome
+  const STUDIO_I18N = {
+    en: {
+      toggle: 'ქარ',
+      compose: 'Compose',
+      sound: 'Sound & FX',
+      start: 'Start Studio',
+      play: 'Play',
+      pause: 'Pause',
+      record: 'Record',
+      stop: 'Stop',
+      loop: '1x Loop',
+      keys: 'Keys',
+      upgrade: 'Upgrade Pro',
+      stylesTitle: 'Composer Styles',
+      shuffle: 'Shuffle',
+      searchPh: 'Search style, genre or instrument…',
+    },
+    ka: {
+      toggle: 'EN',
+      compose: 'კომპოზიცია',
+      sound: 'ხმა და FX',
+      start: 'სტუდიის დაწყება',
+      play: 'დაკვრა',
+      pause: 'პაუზა',
+      record: 'ჩაწერა',
+      stop: 'გაჩერება',
+      loop: '1x ციკლი',
+      keys: 'კლავიშები',
+      upgrade: 'Pro ვერსია',
+      stylesTitle: 'მუსიკალური სტილები',
+      shuffle: 'შემთხვევითი',
+      searchPh: 'ძებნა სტილით, ჟანრით ან ინსტრუმენტით…',
+    },
+  };
+
+  let studioLang = 'en';
+  try {
+    const saved = localStorage.getItem('playhead_lang');
+    if (saved === 'ka' || saved === 'en') studioLang = saved;
+  } catch (_) {}
+
+  function applyStudioLang(next) {
+    studioLang = next;
+    try { localStorage.setItem('playhead_lang', studioLang); } catch (_) {}
+    const d = STUDIO_I18N[studioLang];
+    if (studioLangBtn) studioLangBtn.textContent = d.toggle;
+    const tabC = inspectorTabBar.querySelector('[data-itab="compose"]');
+    const tabS = inspectorTabBar.querySelector('[data-itab="sound"]');
+    if (tabC) tabC.textContent = d.compose;
+    if (tabS) tabS.textContent = d.sound;
+    const bigSpan = bigPlayBtn ? bigPlayBtn.querySelector('span') : null;
+    if (bigSpan) bigSpan.textContent = d.start;
+    if (playPauseLabel) playPauseLabel.textContent = state.isPlaying ? d.pause : d.play;
+    if (recordBtnLabel) recordBtnLabel.textContent = state.isRecordingVideo ? d.stop : d.record;
+    const loopSpan = recordLoopBtn ? recordLoopBtn.querySelector('span') : null;
+    if (loopSpan) loopSpan.textContent = d.loop;
+    const keysSpan = liveKeysToggleBtn ? liveKeysToggleBtn.querySelector('span') : null;
+    if (keysSpan) keysSpan.textContent = d.keys;
+    if (planBtnLabel && !billing.isPro()) planBtnLabel.textContent = d.upgrade;
+    const styleH2 = composerCard ? composerCard.querySelector('.card-header h2') : null;
+    if (styleH2) styleH2.textContent = d.stylesTitle;
+    if (composerRandomBtn) composerRandomBtn.textContent = d.shuffle;
+    if (composerSearchInput) composerSearchInput.placeholder = d.searchPh;
+  }
+
+  if (studioLangBtn) {
+    studioLangBtn.addEventListener('click', () => applyStudioLang(studioLang === 'en' ? 'ka' : 'en'));
+    if (studioLang === 'ka') applyStudioLang('ka');
+  }
   filmGradeSelect.addEventListener('change', () => { state.filmGrade = filmGradeSelect.value; });
   galleryTitleInput.addEventListener('input', () => { state.galleryTitle = galleryTitleInput.value; });
 

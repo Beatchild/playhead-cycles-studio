@@ -133,8 +133,10 @@
       this.bpm = 116;
       this.reverbAmount = 0.28;
       this.delayAmount = 0.14;
+      this.toneBrightness = 0.60; // 0 (dark felt) .. 1 (open studio brilliance)
       this.masterVolume = 0.85;
       this.muted = false;
+      this.toneFilter = null;
 
       // BPM-synced delay nodes
       this.delayL = null;
@@ -187,6 +189,12 @@
       airEq.frequency.value = 6200;
       airEq.gain.value = 1.6;
 
+      // User-sculptable Master Tone Warmth / Brightness filter (dark felt -> open studio air)
+      this.toneFilter = this.ctx.createBiquadFilter();
+      this.toneFilter.type = 'lowpass';
+      this.toneFilter.Q.value = 0.5;
+      this.toneFilter.frequency.value = this._toneToHz(this.toneBrightness);
+
       // Transparent Studio Glue Compressor (lets piano/harp/marimba transients breathe!)
       this.compressor = this.ctx.createDynamicsCompressor();
       this.compressor.threshold.value = -16;
@@ -218,7 +226,8 @@
       this.mixBus.connect(bodyEq);
       bodyEq.connect(mudCut);
       mudCut.connect(airEq);
-      airEq.connect(this.compressor);
+      airEq.connect(this.toneFilter);
+      this.toneFilter.connect(this.compressor);
       this.compressor.connect(limiter);
       limiter.connect(this.masterGain);
       this.masterGain.connect(this.analyser);
@@ -482,6 +491,19 @@
 
     setTapeTexture(val) {
       this.tapeAmount = Math.max(0, Math.min(1, val));
+    }
+
+    _toneToHz(val) {
+      // Logarithmic sweep from 900 Hz (ultra-intimate felt) to 16000 Hz (crystalline open)
+      const v = Math.max(0, Math.min(1, val));
+      return 900 * Math.pow(16000 / 900, v);
+    }
+
+    setToneBrightness(val) {
+      this.toneBrightness = Math.max(0, Math.min(1, val));
+      if (this.toneFilter && this.ctx) {
+        this.toneFilter.frequency.setTargetAtTime(this._toneToHz(this.toneBrightness), this.ctx.currentTime, 0.05);
+      }
     }
 
     startWavRecording() {

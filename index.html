@@ -369,9 +369,14 @@
       };
 
       let lang = 'en';
+      try {
+        const saved = localStorage.getItem('playhead_lang');
+        if (saved === 'ka' || saved === 'en') lang = saved;
+      } catch (_) {}
       const langBtn = document.getElementById('langToggleBtn');
       function applyLang(next) {
         lang = next;
+        try { localStorage.setItem('playhead_lang', lang); } catch (_) {}
         const dict = I18N[lang];
         langBtn.textContent = dict.toggle;
         document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -384,6 +389,7 @@
         });
       }
       langBtn.addEventListener('click', () => applyLang(lang === 'en' ? 'ka' : 'en'));
+      if (lang === 'ka') applyLang('ka');
 
       // Featured Creations Gallery (1-click Shareable Patch URLs & Mode Links)
       function encodePatch(obj) {

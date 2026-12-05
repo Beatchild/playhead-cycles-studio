@@ -143,6 +143,10 @@
           <button id="helpBtn" class="btn btn-icon" title="Keyboard Shortcuts &amp; Tips (?)" aria-label="Shortcuts">
             <span style="font-weight:700;font-size:13px;">?</span>
           </button>
+
+          <button id="studioLangBtn" class="btn btn-icon" title="Switch English / Georgian" aria-label="Switch language" style="font-size:10px;font-weight:700;width:30px;">
+            ქარ
+          </button>
         </div>
 
         <button id="planBtn" class="btn btn-pro-pill" title="Upgrade to Studio Pro or activate license key">
@@ -778,12 +782,30 @@
                 </div>
               </div>
 
-              <div class="slider-group">
-                <div class="control-row">
-                  <label for="tapeAirSlider">Tape Air &amp; Warmth</label>
-                  <span id="tapeAirVal" class="val">8%</span>
+              <div class="grid-2">
+                <div class="slider-group">
+                  <div class="control-row">
+                    <label for="tapeAirSlider">Tape Air</label>
+                    <span id="tapeAirVal" class="val">8%</span>
+                  </div>
+                  <input type="range" id="tapeAirSlider" class="fader" min="0" max="100" value="8" />
                 </div>
-                <input type="range" id="tapeAirSlider" class="fader" min="0" max="100" value="8" />
+                <div class="slider-group">
+                  <div class="control-row">
+                    <label for="toneBrightnessSlider">Master Tone</label>
+                    <span id="toneBrightnessVal" class="val">60%</span>
+                  </div>
+                  <input type="range" id="toneBrightnessSlider" class="fader" min="0" max="100" value="60" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Voicing Density (Video Crossings)</label>
+                <div class="segmented compact full" id="voicingSelector">
+                  <button class="seg-btn" data-voicing="1">Solo</button>
+                  <button class="seg-btn" data-voicing="2">Duo</button>
+                  <button class="seg-btn active" data-voicing="3">Open Chord</button>
+                </div>
               </div>
 
               <div class="io-row">
