@@ -153,6 +153,15 @@
   const shortcutsModal = document.getElementById('shortcutsModal');
   const closeShortcutsBtn = document.getElementById('closeShortcutsBtn');
 
+  // Post-Export Share Modal
+  const exportDoneModal = document.getElementById('exportDoneModal');
+  const closeExportDoneBtn = document.getElementById('closeExportDoneBtn');
+  const exportDoneSub = document.getElementById('exportDoneSub');
+  const exportShareLinkBtn = document.getElementById('exportShareLinkBtn');
+  const exportCopyCaptionBtn = document.getElementById('exportCopyCaptionBtn');
+  const exportUpsellBox = document.getElementById('exportUpsellBox');
+  const exportUpgradeBtn = document.getElementById('exportUpgradeBtn');
+
   // Share & Creator Account / Patch Library Modal
   const sharePatchBtn = document.getElementById('sharePatchBtn');
   const accountBtn = document.getElementById('accountBtn');
@@ -1516,6 +1525,15 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       showToast(`Exported ${state.studioMode} ${state.aspect} video (.${ext}) with studio audio!`);
+      if (exportDoneModal) {
+        if (exportDoneSub) {
+          exportDoneSub.textContent = `Saved ${state.studioMode} ${state.aspect} (.${ext}) with studio audio to your Downloads.`;
+        }
+        if (exportUpsellBox) {
+          exportUpsellBox.classList.toggle('hidden', billing.isPro());
+        }
+        exportDoneModal.classList.remove('hidden');
+      }
     };
 
     state.mediaRecorder.start(250);
@@ -2858,16 +2876,59 @@
   beamPulseToggle.addEventListener('change', () => { state.beamPulse = beamPulseToggle.checked; });
   cleanRecordToggle.addEventListener('change', () => { state.cleanWhenRecording = cleanRecordToggle.checked; });
 
+  if (closeExportDoneBtn && exportDoneModal) {
+    closeExportDoneBtn.addEventListener('click', () => exportDoneModal.classList.add('hidden'));
+    exportDoneModal.addEventListener('click', (e) => { if (e.target === exportDoneModal) exportDoneModal.classList.add('hidden'); });
+  }
+  if (exportShareLinkBtn) {
+    exportShareLinkBtn.addEventListener('click', () => copyShareLinkForPatch(serializeCurrentPatch(), 'your reel'));
+  }
+  if (exportCopyCaptionBtn) {
+    exportCopyCaptionBtn.addEventListener('click', async () => {
+      const cap = `Composed live from motion with Playhead Cycles Studio 🎹✨ Try it free: https://beatchild.github.io/playhead-cycles-studio/`;
+      try {
+        await navigator.clipboard.writeText(cap);
+        showToast('Copied social caption to clipboard!');
+      } catch (_) {
+        showToast('Caption ready to share!');
+      }
+    });
+  }
+  if (exportUpgradeBtn) {
+    exportUpgradeBtn.addEventListener('click', () => {
+      if (exportDoneModal) exportDoneModal.classList.add('hidden');
+      openUpgradeModal('Remove export watermarks & unlock 40 styles, WAV, and DAW MIDI.');
+    });
+  }
+
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       shortcutsModal.classList.add('hidden');
       youtubeModal.classList.add('hidden');
       if (accountModal) accountModal.classList.add('hidden');
+      if (exportDoneModal) exportDoneModal.classList.add('hidden');
       closeUpgradeModal();
       closePhoneModal();
       return;
     }
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (e.repeat) return;
+
+    // Live Musical Typing (A S D F G H J K) — improvise over any mode & record straight to MP4/WAV/MIDI!
+    const liveKeys = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k'];
+    const kLow = e.key.toLowerCase();
+    const keyIdx = liveKeys.indexOf(kLow);
+    if (keyIdx !== -1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      audio.init();
+      const ph = getSelectedPlayhead();
+      const voice = ph ? ph.voice : 'feltPiano';
+      const color = ph ? ph.color : '#ff2bd6';
+      const bandIdx = (liveKeys.length - 1) - keyIdx;
+      const midi = audio.bandToMidi(bandIdx, liveKeys.length, ph ? ph.octaveOffset : 0);
+      const pan = ((keyIdx / (liveKeys.length - 1)) - 0.5) * 0.7;
+      dispatchNote(midi, 0.78, pan, voice, 0, getCurrentTime(), 'live-keys', `Live Keys (${VOICES[voice] || voice})`, color, 0);
+      return;
+    }
     if (e.code === 'Space') {
       e.preventDefault();
       togglePlayback();

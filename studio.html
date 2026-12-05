@@ -930,6 +930,33 @@
       </div>
     </div>
 
+    <!-- Post-Export Share & Pro Conversion Modal -->
+    <div id="exportDoneModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Export Complete">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h3>Reel Exported!</h3>
+            <p id="exportDoneSub" class="upgrade-sub">Your video with studio audio has been saved to Downloads.</p>
+          </div>
+          <button id="closeExportDoneBtn" class="btn-mini">✕</button>
+        </div>
+
+        <div class="io-row">
+          <button id="exportShareLinkBtn" class="btn btn-play" style="flex:1;height:34px;font-size:12px;">Copy Interactive Studio Link</button>
+          <button id="exportCopyCaptionBtn" class="btn btn-subtle" style="height:34px;">Copy Caption</button>
+        </div>
+
+        <div id="exportUpsellBox" class="export-upsell-box">
+          <p class="upgrade-sub" style="margin:0 0 8px;">
+            Want <strong>watermark-free 1080p video</strong>, <strong>Lossless WAV</strong> &amp; <strong>Multi-Track MIDI</strong> for Ableton/Logic?
+          </p>
+          <button id="exportUpgradeBtn" class="btn btn-pro-pill full-width" style="height:34px;justify-content:center;">
+            ✦ Remove Watermark with Studio Pro
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Shortcuts & Quick Guide Modal -->
     <div id="shortcutsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
       <div class="modal-card">
@@ -940,6 +967,7 @@
         <div class="shortcut-list">
           <div class="sc-row"><span>Play / Pause</span><kbd>Space</kbd></div>
           <div class="sc-row"><span>Switch Studio Modes</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+          <div class="sc-row"><span>Play Live Scale Notes</span><span><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd></span></div>
           <div class="sc-row"><span>Start / Stop Video Record</span><kbd>R</kbd></div>
           <div class="sc-row"><span>Mute / Unmute Audio</span><kbd>M</kbd></div>
           <div class="sc-row"><span>Zen Fullstage Mode</span><kbd>Z</kbd></div>

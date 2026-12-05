@@ -1136,6 +1136,13 @@ html, body {
   padding-top: 12px;
 }
 
+.export-upsell-box {
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 43, 214, 0.1), rgba(255, 184, 0, 0.08));
+  border: 1px solid rgba(255, 184, 0, 0.3);
+}
+
 .composer-btn:hover {
   border-color: var(--border-strong);
   background: rgba(255, 255, 255, 0.06);
