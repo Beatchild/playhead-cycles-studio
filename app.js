@@ -262,6 +262,43 @@
 
   const ripples = [];
 
+  /* -------------------- Smart Musical Conductor & Voice Preloader -------------------- */
+  function preloadActiveVoices(extraVoices = []) {
+    if (!audio.ctx) return;
+    const set = new Set(extraVoices);
+    state.playheads.forEach((ph) => { if (ph.voice) set.add(ph.voice); });
+    artworkEngine.tracks.forEach((tr) => { if (tr.voice) set.add(tr.voice); });
+    set.forEach((v) => {
+      if (v && v !== 'customSample') audio.ensureVoiceLoaded(v);
+    });
+  }
+
+  /**
+   * When a tall object crosses a playhead and triggers 5-10 bands on one frame,
+   * pick up to maxNotes musically spaced voices (open voicings instead of muddy
+   * adjacent clusters), ordered bottom-to-top for an expressive rolled chord.
+   */
+  function selectMusicalTriggers(triggers, maxNotes = 3) {
+    if (triggers.length <= maxNotes) {
+      return triggers.slice().sort((a, b) => b.band - a.band);
+    }
+    const byEnergy = triggers.slice().sort((a, b) => b.velocity - a.velocity);
+    const chosen = [];
+    // Pass 1: prefer non-adjacent bands (spacing >= 2) for open, lush chord voicings
+    for (const trig of byEnergy) {
+      if (chosen.length >= maxNotes) break;
+      if (chosen.every((c) => Math.abs(c.band - trig.band) >= 2)) {
+        chosen.push(trig);
+      }
+    }
+    // Pass 2: fill remaining slot if needed
+    for (const trig of byEnergy) {
+      if (chosen.length >= maxNotes) break;
+      if (!chosen.includes(trig)) chosen.push(trig);
+    }
+    return chosen.sort((a, b) => b.band - a.band);
+  }
+
   /* -------------------- Rhythmic Quantize Calculation -------------------- */
   function getQuantizeDelaySec(nowAudioSec) {
     if (state.quantize === 'off') return 0;
@@ -454,6 +491,7 @@
     state.bpm = comp.bpm;
     bpmSlider.value = String(comp.bpm);
     bpmVal.textContent = `${comp.bpm} BPM`;
+    audio.setBpm(comp.bpm);
 
     // Space, Tape Texture, Drone & Film Feel
     const revPct = Math.round(comp.reverb * 100);
@@ -497,6 +535,7 @@
     syncAllFaders();
     updateHarmonyLabel();
     previewVoice(comp.previewVoice || 'feltPiano');
+    preloadActiveVoices([comp.previewVoice, ...(comp.artworkVoices || [])]);
     showToast(`Composer Style: ${comp.name}`);
   }
 
@@ -650,6 +689,8 @@
   /* -------------------- Playback Control -------------------- */
   function startPlayback() {
     audio.init();
+    audio.setBpm(state.bpm);
+    preloadActiveVoices();
     if (!state.isPlaying) {
       state.isPlaying = true;
       state.lastFrameMs = performance.now();
@@ -1583,15 +1624,20 @@
           if (ph.muted || !res.triggers.length) return;
           const pts = getPlayheadEndpoints(ph.posX, ph.posY, ph.angle, w, videoH, ph.shape);
 
-          const sorted = res.triggers.slice().sort((a, b) => b.band - a.band);
+          // Smart open-voicing conductor: keeps simultaneous crossings musical, never muddy
+          const maxVoicesPerCross = (ph.voice === 'subBass' || ph.voice === 'warmBrass' || ph.voice === 'cello') ? 2 : 3;
+          const chosen = selectMusicalTriggers(res.triggers, maxVoicesPerCross);
           const qDelay = getQuantizeDelaySec(audioNow);
+          const strumStep = Math.max(0.022, Math.min(0.044, (60 / state.bpm) * 0.055));
+          const chordGainNorm = 1 / Math.pow(Math.max(1, chosen.length), 0.32);
 
-          sorted.forEach((trig, idx) => {
+          chosen.forEach((trig, idx) => {
             const midi = audio.bandToMidi(trig.band, ph.analyzer.bandCount, ph.octaveOffset);
-            const microDelay = qDelay + idx * 0.016;
-            const pan = (ph.posX - 0.5) * 0.9 + ((trig.band / Math.max(1, ph.analyzer.bandCount - 1)) - 0.5) * 0.35;
+            const microDelay = qDelay + idx * strumStep;
+            const pan = (ph.posX - 0.5) * 0.85 + ((trig.band / Math.max(1, ph.analyzer.bandCount - 1)) - 0.5) * 0.35;
             const trackLabel = `${ph.name} (${VOICES[ph.voice] || ph.voice})`;
-            const dur = dispatchNote(midi, trig.velocity, pan, ph.voice, microDelay, curTime, ph.id, trackLabel, ph.color, phIdx);
+            const noteVel = Math.max(0.22, Math.min(0.95, trig.velocity * chordGainNorm));
+            const dur = dispatchNote(midi, noteVel, pan, ph.voice, microDelay, curTime, ph.id, trackLabel, ph.color, phIdx);
 
             // Store note for Docked Live DAW visualization
             state.dockedNotes.push({
@@ -2179,11 +2225,17 @@
   phAngleSlider.addEventListener('input', () => { const ph = getSelectedPlayhead(); if (!ph) return; ph.angle = parseInt(phAngleSlider.value, 10); phAngleVal.textContent = `${ph.angle}°`; ph.analyzer.reset(); syncInspectorToSelected(); });
   async function previewVoice(voiceName) {
     audio.init();
+    audio.setBpm(state.bpm);
     await audio.ensureVoiceLoaded(voiceName);
+    const scale = SCALES[audio.scaleKey] || SCALES.major9;
+    const ivs = scale.intervals || [0, 4, 7];
     const base = audio.getRootMidi(0);
-    audio.triggerNote(base, 0.72, -0.15, voiceName, 0);
-    audio.triggerNote(base + 4, 0.65, 0.05, voiceName, 0.08);
-    audio.triggerNote(base + 7, 0.68, 0.18, voiceName, 0.16);
+    const n1 = base + (ivs[0] || 0);
+    const n2 = base + (ivs[Math.min(2, ivs.length - 1)] || 4);
+    const n3 = base + (ivs[Math.min(3, ivs.length - 1)] || 7);
+    audio.triggerNote(n1, 0.68, -0.18, voiceName, 0);
+    audio.triggerNote(n2, 0.62, 0.04, voiceName, 0.095);
+    audio.triggerNote(n3, 0.66, 0.20, voiceName, 0.19);
   }
 
   phVoiceSelect.addEventListener('change', () => {
@@ -2251,7 +2303,7 @@
   rootSelect.addEventListener('change', () => { audio.setRootSemitone(parseInt(rootSelect.value, 10)); updateHarmonyLabel(); });
   octaveSelect.addEventListener('change', () => audio.setBaseOctave(parseInt(octaveSelect.value, 10)));
   quantizeSelect.addEventListener('change', () => { state.quantize = quantizeSelect.value; });
-  bpmSlider.addEventListener('input', () => { state.bpm = parseInt(bpmSlider.value, 10); bpmVal.textContent = `${state.bpm} BPM`; });
+  bpmSlider.addEventListener('input', () => { state.bpm = parseInt(bpmSlider.value, 10); bpmVal.textContent = `${state.bpm} BPM`; audio.setBpm(state.bpm); });
 
   // Tap Tempo
   const tapTimes = [];
@@ -2268,6 +2320,7 @@
       state.bpm = bpm;
       bpmSlider.value = String(bpm);
       bpmVal.textContent = `${bpm} BPM`;
+      audio.setBpm(bpm);
       syncFaderFill(bpmSlider);
     }
   });

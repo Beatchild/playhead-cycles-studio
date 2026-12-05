@@ -43,6 +43,27 @@
     customSample: 'Custom Sample',
   };
 
+  // Per-instrument acoustic channel-strip calibration:
+  // matched loudness, natural attack/sustain, velocity-sensitive warmth LP,
+  // clean low-cut HP, and balanced stereo hall/delay send weights.
+  const VOICE_MIX = {
+    feltPiano:    { gain: 0.74, attack: 0.005, maxDur: 3.4, lpMin: 1150, lpMax: 6800, hp: 45,  rev: 1.00, del: 0.80 },
+    celesta:      { gain: 0.56, attack: 0.004, maxDur: 2.8, lpMin: 2200, lpMax: 9200, hp: 180, rev: 1.25, del: 1.00 },
+    glockenspiel: { gain: 0.46, attack: 0.003, maxDur: 2.4, lpMin: 2600, lpMax: 9800, hp: 260, rev: 1.20, del: 0.95 },
+    harp:         { gain: 0.68, attack: 0.005, maxDur: 3.3, lpMin: 1600, lpMax: 7800, hp: 90,  rev: 1.15, del: 0.90 },
+    marimba:      { gain: 0.72, attack: 0.003, maxDur: 1.9, lpMin: 1100, lpMax: 5200, hp: 85,  rev: 0.65, del: 0.85 },
+    kalimba:      { gain: 0.64, attack: 0.003, maxDur: 2.1, lpMin: 1500, lpMax: 6400, hp: 140, rev: 0.85, del: 1.00 },
+    koto:         { gain: 0.62, attack: 0.003, maxDur: 2.4, lpMin: 1650, lpMax: 7400, hp: 120, rev: 0.95, del: 0.95 },
+    rhodes:       { gain: 0.72, attack: 0.008, maxDur: 3.0, lpMin: 1050, lpMax: 5000, hp: 70,  rev: 0.85, del: 0.90 },
+    cello:        { gain: 0.54, attack: 0.075, maxDur: 3.1, lpMin: 950,  lpMax: 4200, hp: 55,  rev: 1.15, del: 0.45 },
+    warmBrass:    { gain: 0.52, attack: 0.042, maxDur: 2.6, lpMin: 900,  lpMax: 3800, hp: 75,  rev: 1.10, del: 0.50 },
+    tapeChoir:    { gain: 0.48, attack: 0.130, maxDur: 3.5, lpMin: 1100, lpMax: 4400, hp: 140, rev: 1.35, del: 0.60 },
+    analogPluck:  { gain: 0.68, attack: 0.004, maxDur: 2.5, lpMin: 1300, lpMax: 6400, hp: 95,  rev: 0.85, del: 0.85 },
+    subBass:      { gain: 0.76, attack: 0.008, maxDur: 1.5, lpMin: 260,  lpMax: 1150, hp: 30,  rev: 0.06, del: 0.00 },
+    percussion:   { gain: 0.58, attack: 0.002, maxDur: 0.9, lpMin: 1800, lpMax: 7200, hp: 160, rev: 0.24, del: 0.45 },
+    customSample: { gain: 0.70, attack: 0.006, maxDur: 2.8, lpMin: 1800, lpMax: 9000, hp: 50,  rev: 0.85, del: 0.70 },
+  };
+
   function midiToFreq(midi) {
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
@@ -109,14 +130,20 @@
       this.scaleKey = 'major9';
       this.rootSemitone = 0;
       this.baseOctave = 3;
+      this.bpm = 116;
       this.reverbAmount = 0.28;
       this.delayAmount = 0.14;
       this.masterVolume = 0.85;
       this.muted = false;
 
-      // Active voices guard
+      // BPM-synced delay nodes
+      this.delayL = null;
+      this.delayR = null;
+
+      // Active voices guard + same-pitch retrigger grace map
       this.activeVoices = 0;
-      this.maxVoices = 36;
+      this.maxVoices = 42;
+      this.lastNoteTimes = new Map();
     }
 
     init() {
@@ -130,29 +157,51 @@
       const AudioCtx = global.AudioContext || global.webkitAudioContext;
       this.ctx = new AudioCtx();
 
-      // Gentle analog tape warmth saturator
+      // Clean Mastering Bus (dry harmonic warmth stays separate from clean hall/delay returns)
+      this.mixBus = this.ctx.createGain();
+      this.mixBus.gain.value = 0.94;
+
+      // Gentle analog warmth saturator on dry instruments only (prevents reverb mud/IMD!)
+      const subHP = this.ctx.createBiquadFilter();
+      subHP.type = 'highpass';
+      subHP.frequency.value = 32;
+
       this.saturator = this.ctx.createWaveShaper();
-      this.saturator.curve = this._createSoftClipCurve(1.45);
+      this.saturator.curve = this._createSoftClipCurve(1.18);
       this.saturator.oversample = '2x';
 
-      // Mastering EQ: warm low-mid body + silky high-shelf air
+      // Studio 3-Band Mastering EQ: deep warmth, boxy-mud carve, silky air
       const bodyEq = this.ctx.createBiquadFilter();
       bodyEq.type = 'lowshelf';
-      bodyEq.frequency.value = 180;
-      bodyEq.gain.value = 1.8;
+      bodyEq.frequency.value = 125;
+      bodyEq.gain.value = 1.4;
+
+      const mudCut = this.ctx.createBiquadFilter();
+      mudCut.type = 'peaking';
+      mudCut.frequency.value = 310;
+      mudCut.Q.value = 0.85;
+      mudCut.gain.value = -2.1;
 
       const airEq = this.ctx.createBiquadFilter();
       airEq.type = 'highshelf';
-      airEq.frequency.value = 5200;
-      airEq.gain.value = 1.5;
+      airEq.frequency.value = 6200;
+      airEq.gain.value = 1.6;
 
-      // Transparent mastering compressor
+      // Transparent Studio Glue Compressor (lets piano/harp/marimba transients breathe!)
       this.compressor = this.ctx.createDynamicsCompressor();
-      this.compressor.threshold.value = -13;
-      this.compressor.knee.value = 20;
-      this.compressor.ratio.value = 3.5;
-      this.compressor.attack.value = 0.01;
-      this.compressor.release.value = 0.22;
+      this.compressor.threshold.value = -16;
+      this.compressor.knee.value = 24;
+      this.compressor.ratio.value = 2.4;
+      this.compressor.attack.value = 0.018;
+      this.compressor.release.value = 0.24;
+
+      // True-Peak Safety Limiter (prevents any clipping on dense chords)
+      const limiter = this.ctx.createDynamicsCompressor();
+      limiter.threshold.value = -1.5;
+      limiter.knee.value = 2;
+      limiter.ratio.value = 18;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.08;
 
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.muted ? 0 : this.masterVolume;
@@ -166,33 +215,37 @@
       // Recording stream tap
       this.mediaDest = this.ctx.createMediaStreamDestination();
 
-      this.saturator.connect(bodyEq);
-      bodyEq.connect(airEq);
+      this.mixBus.connect(bodyEq);
+      bodyEq.connect(mudCut);
+      mudCut.connect(airEq);
       airEq.connect(this.compressor);
-      this.compressor.connect(this.masterGain);
+      this.compressor.connect(limiter);
+      limiter.connect(this.masterGain);
       this.masterGain.connect(this.analyser);
       this.analyser.connect(this.ctx.destination);
       this.masterGain.connect(this.mediaDest);
 
-      // Dry bus
+      // Dry bus -> subHP -> gentle harmonic warmth -> mixBus
       this.dryBus = this.ctx.createGain();
-      this.dryBus.gain.value = 0.82;
-      this.dryBus.connect(this.saturator);
+      this.dryBus.gain.value = 0.86;
+      this.dryBus.connect(subHP);
+      subHP.connect(this.saturator);
+      this.saturator.connect(this.mixBus);
 
-      // Lush Stereo Hall Convolution Reverb (warm dark tail + subtle pre-delay)
+      // Lush Stereo Concert Hall Convolution Reverb (early reflections + warm silk tail)
       const preDelay = this.ctx.createDelay(0.1);
-      preDelay.delayTime.value = 0.024;
+      preDelay.delayTime.value = 0.028;
 
       const convolver = this.ctx.createConvolver();
-      convolver.buffer = this._createReverbImpulse(3.8, 2.35);
+      convolver.buffer = this._createReverbImpulse(4.2, 2.55);
 
       const reverbHP = this.ctx.createBiquadFilter();
       reverbHP.type = 'highpass';
-      reverbHP.frequency.value = 130;
+      reverbHP.frequency.value = 165;
 
       const reverbLP = this.ctx.createBiquadFilter();
       reverbLP.type = 'lowpass';
-      reverbLP.frequency.value = 3100;
+      reverbLP.frequency.value = 3400;
 
       this.reverbSend = this.ctx.createGain();
       this.reverbSend.gain.value = this.reverbAmount;
@@ -200,38 +253,44 @@
       preDelay.connect(convolver);
       convolver.connect(reverbHP);
       reverbHP.connect(reverbLP);
-      reverbLP.connect(this.saturator);
+      reverbLP.connect(this.mixBus);
 
-      // Stereo Ping-Pong Tape Delay
+      // BPM-Synced Stereo Ping-Pong Tape Delay (dotted-eighth L / quarter-note R)
       this.delaySend = this.ctx.createGain();
       this.delaySend.gain.value = this.delayAmount;
 
-      const delayL = this.ctx.createDelay(2.0);
-      const delayR = this.ctx.createDelay(2.0);
-      delayL.delayTime.value = 0.36;
-      delayR.delayTime.value = 0.54;
+      const beatSec = 60 / this.bpm;
+      this.delayL = this.ctx.createDelay(2.0);
+      this.delayR = this.ctx.createDelay(2.0);
+      this.delayL.delayTime.value = Math.max(0.16, Math.min(0.85, beatSec * 0.75));
+      this.delayR.delayTime.value = Math.max(0.20, Math.min(0.95, beatSec * 1.0));
 
       const fbL = this.ctx.createGain();
       const fbR = this.ctx.createGain();
-      fbL.gain.value = 0.32;
-      fbR.gain.value = 0.32;
+      fbL.gain.value = 0.30;
+      fbR.gain.value = 0.28;
+
+      const delayHP = this.ctx.createBiquadFilter();
+      delayHP.type = 'highpass';
+      delayHP.frequency.value = 280;
 
       const delayLP = this.ctx.createBiquadFilter();
       delayLP.type = 'lowpass';
-      delayLP.frequency.value = 2100;
+      delayLP.frequency.value = 2400;
 
       const merger = this.ctx.createChannelMerger(2);
 
-      this.delaySend.connect(delayLP);
-      delayLP.connect(delayL);
-      delayL.connect(fbL);
-      fbL.connect(delayR);
-      delayR.connect(fbR);
-      fbR.connect(delayL);
+      this.delaySend.connect(delayHP);
+      delayHP.connect(delayLP);
+      delayLP.connect(this.delayL);
+      this.delayL.connect(fbL);
+      fbL.connect(this.delayR);
+      this.delayR.connect(fbR);
+      fbR.connect(this.delayL);
 
-      delayL.connect(merger, 0, 0);
-      delayR.connect(merger, 0, 1);
-      merger.connect(this.saturator);
+      this.delayL.connect(merger, 0, 0);
+      this.delayR.connect(merger, 0, 1);
+      merger.connect(this.mixBus);
 
       // Shared short noise buffer
       this.noiseBuffer = this._createNoiseBuffer(0.25);
@@ -247,6 +306,17 @@
       this.ensureVoiceLoaded('rhodes');
       this.ensureVoiceLoaded('marimba');
       this.ensureVoiceLoaded('cello');
+    }
+
+    setBpm(bpm) {
+      const clamped = Math.max(60, Math.min(180, Number(bpm) || 116));
+      this.bpm = clamped;
+      if (this.ctx && this.delayL && this.delayR) {
+        const now = this.ctx.currentTime;
+        const beatSec = 60 / clamped;
+        this.delayL.delayTime.setTargetAtTime(Math.max(0.16, Math.min(0.85, beatSec * 0.75)), now, 0.08);
+        this.delayR.delayTime.setTargetAtTime(Math.max(0.20, Math.min(0.95, beatSec * 1.0)), now, 0.08);
+      }
     }
 
     /**
@@ -305,13 +375,16 @@
 
     /**
      * Play a real studio multi-sampled note by picking the nearest recorded anchor
-     * note (max +/- 1.5 semitones!) and applying smooth pitch + natural envelope.
+     * note (max +/- 1.5 semitones!), sculpting velocity-sensitive warmth + clean HP,
+     * subtle organic pitch humanization, and click-free exponential release envelope.
      */
     _playSampledVoice(now, midi, vel, dest, voiceName) {
       const bank = this.decodedBanks[voiceName];
       if (!bank || !bank.length) return null;
 
-      // For subBass, fold high notes into bass range so it always hits deep
+      const profile = VOICE_MIX[voiceName] || VOICE_MIX.feltPiano;
+
+      // For subBass, fold high notes into deep bass register
       let targetMidi = midi;
       if (voiceName === 'subBass') {
         while (targetMidi > 55) targetMidi -= 12;
@@ -331,28 +404,48 @@
 
       const src = this.ctx.createBufferSource();
       src.buffer = nearest.buffer;
-      const semitoneDiff = targetMidi - nearest.midi;
-      src.playbackRate.value = Math.pow(2, semitoneDiff / 12);
+      // Subtle +/- 3.5 cent acoustic pitch drift so repeated notes sound alive
+      const microCents = (Math.random() - 0.5) * 7.0;
+      const semitoneDiff = targetMidi - nearest.midi + (microCents / 100);
+      const rate = Math.pow(2, semitoneDiff / 12);
+      src.playbackRate.value = rate;
 
-      // Voice-specific natural duration & gain shaping
-      const sustainVoices = { cello: 2.6, warmBrass: 2.2, tapeChoir: 3.1, subBass: 1.4, feltPiano: 2.8, harp: 2.7, rhodes: 2.6 };
-      const maxDur = sustainVoices[voiceName] || 2.1;
-      const playDur = Math.min(maxDur, nearest.buffer.duration / src.playbackRate.value);
+      const rawDur = nearest.buffer.duration / rate;
+      const playDur = Math.max(0.22, Math.min(profile.maxDur, rawDur));
 
+      // Per-voice clean low-cut + velocity-sensitive organic warmth lowpass
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = profile.hp;
+
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.Q.value = 0.55;
+      // Soft hits sound darker & more intimate (felt piano feel); strong hits open up!
+      const velCurve = Math.pow(Math.max(0.15, Math.min(1, vel)), 1.35);
+      const tapeWarmthFactor = 1 - this.tapeAmount * 0.28;
+      const startCut = (profile.lpMin + (profile.lpMax - profile.lpMin) * velCurve) * tapeWarmthFactor;
+      const endCut = Math.max(380, startCut * 0.52);
+      lp.frequency.setValueAtTime(Math.max(220, Math.min(14000, startCut)), now);
+      lp.frequency.exponentialRampToValueAtTime(Math.max(220, Math.min(12000, endCut)), now + playDur);
+
+      // Click-free natural ADSR envelope (smooth decay into silky release tail)
       const env = this.ctx.createGain();
-      const gainScale = (voiceName === 'tapeChoir' || voiceName === 'cello' || voiceName === 'warmBrass') ? 0.52 : 0.68;
-      const peak = gainScale * vel;
-      const attack = (voiceName === 'tapeChoir' || voiceName === 'cello') ? 0.08 : 0.004;
+      const peak = Math.max(0.02, profile.gain * Math.pow(vel, 0.92));
+      const attack = Math.min(profile.attack, playDur * 0.25);
+      const bodyEnd = now + Math.max(attack + 0.06, playDur * 0.62);
 
       env.gain.setValueAtTime(0.0001, now);
       env.gain.linearRampToValueAtTime(peak, now + attack);
-      env.gain.setValueAtTime(peak * 0.85, now + Math.max(attack + 0.05, playDur - 0.35));
+      env.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * 0.56), bodyEnd);
       env.gain.exponentialRampToValueAtTime(0.0001, now + playDur);
 
-      src.connect(env);
+      src.connect(hp);
+      hp.connect(lp);
+      lp.connect(env);
       env.connect(dest);
       src.start(now);
-      src.stop(now + playDur + 0.05);
+      src.stop(now + playDur + 0.06);
       return playDur;
     }
 
@@ -365,10 +458,8 @@
         let lp = 0;
         for (let i = 0; i < len; i++) {
           const w = Math.random() * 2 - 1;
-          lp = lp * 0.86 + w * 0.14;
-          // Rare ultra-soft vinyl dust pop
-          const pop = Math.random() < 0.00018 ? (Math.random() * 2 - 1) * 0.45 : 0;
-          d[i] = lp * 0.35 + pop;
+          lp = lp * 0.90 + w * 0.10;
+          d[i] = lp * 0.24;
         }
       }
       const src = this.ctx.createBufferSource();
@@ -377,8 +468,8 @@
 
       const bp = this.ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.value = 2600;
-      bp.Q.value = 0.6;
+      bp.frequency.value = 2100;
+      bp.Q.value = 0.55;
 
       this.tapeGain = this.ctx.createGain();
       this.tapeGain.gain.value = 0.0001;
@@ -495,18 +586,40 @@
       const rate = this.ctx.sampleRate;
       const length = Math.floor(rate * durationSec);
       const impulse = this.ctx.createBuffer(2, length, rate);
+
+      // Stereo studio hall early reflection tap times (seconds) & amplitudes
+      const earlyTaps = [
+        [0.011, 0.014, 0.55],
+        [0.019, 0.023, 0.46],
+        [0.029, 0.034, 0.38],
+        [0.041, 0.047, 0.30],
+        [0.056, 0.063, 0.24],
+        [0.072, 0.079, 0.18],
+      ];
+
       for (let ch = 0; ch < 2; ch++) {
         const data = impulse.getChannelData(ch);
-        let lp = 0;
+        let lp1 = 0;
+        let lp2 = 0;
         for (let i = 0; i < length; i++) {
           const t = i / length;
           const env = Math.pow(1 - t, decay);
           const white = Math.random() * 2 - 1;
-          // Progressively darker damping as tail decays (like a wooden hall)
-          const damp = 0.35 + t * 0.45;
-          lp = lp * damp + white * (1 - damp);
-          const fadeIn = Math.min(1, i / (rate * 0.03));
-          data[i] = lp * env * fadeIn * 0.72;
+          // 2-pole progressive wooden-hall damping (silkier, zero metallic fizz)
+          const damp = 0.38 + t * 0.48;
+          lp1 = lp1 * damp + white * (1 - damp);
+          lp2 = lp2 * (damp * 0.85) + lp1 * (1 - damp * 0.85);
+          const fadeIn = Math.min(1, i / (rate * 0.045));
+          data[i] = lp2 * env * fadeIn * 0.68;
+        }
+        // Layer crisp acoustic early reflections for depth & realism
+        for (const tap of earlyTaps) {
+          const idx = Math.floor(tap[ch] * rate);
+          if (idx > 0 && idx < length - 8) {
+            const sign = (ch === 0 ? 1 : -1) * (idx % 2 === 0 ? 1 : -1);
+            data[idx] += tap[2] * 0.42 * sign;
+            data[idx + 1] += tap[2] * 0.22 * sign;
+          }
         }
       }
       return impulse;
@@ -659,12 +772,17 @@
       const degree = (Math.round(bandCount) - 1) - safeBand;
       const octStep = Math.floor(degree / intervals.length);
       const stepInScale = ((degree % intervals.length) + intervals.length) % intervals.length;
-      const rootMidi = this.getRootMidi(octaveOffset);
+      // Gently follow the active harmonic drift progression (voice-led within [-4..+5] semitones)
+      let driftShift = this.getCurrentChordOffset();
+      if (driftShift > 5) driftShift -= 12;
+      if (driftShift < -5) driftShift += 12;
+      const rootMidi = this.getRootMidi(octaveOffset) + driftShift;
       return Math.max(24, Math.min(108, rootMidi + octStep * 12 + intervals[stepInScale]));
     }
 
     /**
-     * Trigger a note with optional micro-delay (delayOffsetSec) for lush rolled chords.
+     * Trigger a note with optional micro-delay (delayOffsetSec) for lush rolled chords,
+     * per-voice acoustic send routing, same-pitch anti-machine-gun grace, and polyphony headroom.
      */
     triggerNote(midi, velocity = 0.7, pan = 0, voiceName = 'feltPiano', delayOffsetSec = 0) {
       this.init();
@@ -672,41 +790,77 @@
       if (this.activeVoices >= this.maxVoices) return 0.4;
       if (!Number.isFinite(midi)) return 0.4;
 
-      this.activeVoices++;
       const now = this.ctx.currentTime + Math.max(0, Number.isFinite(delayOffsetSec) ? delayOffsetSec : 0);
-      const freq = midiToFreq(Math.max(24, Math.min(108, midi)));
-      if (!Number.isFinite(freq) || freq <= 0) {
-        this.activeVoices = Math.max(0, this.activeVoices - 1);
-        return 0.4;
+      const roundedMidi = Math.max(24, Math.min(108, Math.round(midi)));
+      const activeVoice = (voiceName === 'customSample' && !this.customSampleBuffer)
+        ? 'feltPiano'
+        : voiceName;
+
+      // Same-pitch anti-buzz grace (prevents identical rapid double-triggers on jittery frames)
+      const noteKey = `${activeVoice}:${roundedMidi}`;
+      const prevTime = this.lastNoteTimes.get(noteKey) || 0;
+      const minGap = activeVoice === 'percussion' ? 0.085 : 0.135;
+      if (now - prevTime < minGap) {
+        return 0.35;
       }
-      // Subtle organic velocity humanization (+/- 6%)
-      const humanVel = velocity * (0.94 + Math.random() * 0.12);
+      this.lastNoteTimes.set(noteKey, now);
+      if (this.lastNoteTimes.size > 160) {
+        const firstKey = this.lastNoteTimes.keys().next().value;
+        this.lastNoteTimes.delete(firstKey);
+      }
+
+      const freq = midiToFreq(roundedMidi);
+      if (!Number.isFinite(freq) || freq <= 0) return 0.4;
+
+      this.activeVoices++;
+
+      // Dynamic polyphony headroom + organic velocity humanization (+/- 6%)
+      const polyScale = 1 / Math.sqrt(Math.max(1, this.activeVoices / 5));
+      const humanVel = velocity * polyScale * (0.94 + Math.random() * 0.12);
       const vel = Math.max(0.14, Math.min(1, humanVel));
 
       const panner = this.ctx.createStereoPanner
         ? this.ctx.createStereoPanner()
         : this.ctx.createGain();
       if (panner.pan) {
-        panner.pan.value = Math.max(-0.75, Math.min(0.75, pan));
+        panner.pan.value = Math.max(-0.72, Math.min(0.72, pan));
       }
+
+      // Per-voice balanced studio FX send routing (e.g. tight dry subBass, lush hall Choir/Harp)
+      const mix = VOICE_MIX[activeVoice] || VOICE_MIX.feltPiano;
       panner.connect(this.dryBus);
-      panner.connect(this.reverbSend);
-      panner.connect(this.delaySend);
+      let revTap = null;
+      let delTap = null;
+      if (mix.rev > 0.01 && this.reverbSend) {
+        revTap = this.ctx.createGain();
+        revTap.gain.value = mix.rev;
+        panner.connect(revTap);
+        revTap.connect(this.reverbSend);
+      }
+      if (mix.del > 0.01 && this.delaySend) {
+        delTap = this.ctx.createGain();
+        delTap.gain.value = mix.del;
+        panner.connect(delTap);
+        delTap.connect(this.delaySend);
+      }
+
+      const cleanupVoice = (durSec) => {
+        setTimeout(() => {
+          this.activeVoices = Math.max(0, this.activeVoices - 1);
+          try { panner.disconnect(); } catch (_) {}
+          try { if (revTap) revTap.disconnect(); } catch (_) {}
+          try { if (delTap) delTap.disconnect(); } catch (_) {}
+        }, Math.ceil((durSec + delayOffsetSec + 0.35) * 1000));
+      };
 
       let duration = 1.4;
-      const activeVoice = (voiceName === 'customSample' && !this.customSampleBuffer)
-        ? 'feltPiano'
-        : voiceName;
 
       // Prefer real studio multi-sampled bank when loaded!
       if (activeVoice !== 'customSample') {
         if (this.decodedBanks[activeVoice]) {
-          duration = this._playSampledVoice(now, midi, vel, panner, activeVoice);
-          setTimeout(() => {
-            this.activeVoices = Math.max(0, this.activeVoices - 1);
-            try { panner.disconnect(); } catch (_) {}
-          }, Math.ceil((duration + delayOffsetSec + 0.3) * 1000));
-          return Math.min(duration, 1.5);
+          duration = this._playSampledVoice(now, roundedMidi, vel, panner, activeVoice);
+          cleanupVoice(duration);
+          return Math.min(duration, 1.8);
         } else {
           // Kick off background decode immediately so the very next notes use real studio samples
           this.ensureVoiceLoaded(activeVoice);
@@ -740,17 +894,13 @@
       } else if (activeVoice === 'percussion') {
         duration = this._playOrganicPerc(now, freq, vel, panner);
       } else if (activeVoice === 'customSample') {
-        duration = this._playCustomSample(now, midi, vel, panner);
+        duration = this._playCustomSample(now, roundedMidi, vel, panner);
       } else {
         duration = this._playAnalogPluck(now, freq, vel, panner);
       }
 
-      setTimeout(() => {
-        this.activeVoices = Math.max(0, this.activeVoices - 1);
-        try { panner.disconnect(); } catch (_) {}
-      }, Math.ceil((duration + delayOffsetSec + 0.3) * 1000));
-
-      return Math.min(duration, 1.5);
+      cleanupVoice(duration);
+      return Math.min(duration, 1.8);
     }
 
     _playFeltPiano(now, freq, vel, dest) {
