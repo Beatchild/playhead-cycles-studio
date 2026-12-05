@@ -1713,7 +1713,7 @@
     const isPro = info.plan === 'pro';
     if (planBtn && planBtnLabel) {
       planBtn.classList.toggle('is-pro', isPro);
-      planBtnLabel.textContent = isPro ? 'PRO' : 'Upgrade Pro';
+      planBtnLabel.textContent = isPro ? 'PRO' : (studioLang === 'ka' ? 'Pro ვერსია' : 'Upgrade Pro');
     }
     if (upgradePlanArea) upgradePlanArea.classList.toggle('hidden', isPro);
     if (proActiveBox) proActiveBox.classList.toggle('hidden', !isPro);
