@@ -4,7 +4,7 @@
    Cache-first for immutable multi-sampled studio instruments (/samples/*.js).
    ========================================================================== */
 
-const CACHE_NAME = 'playhead-cycles-v1.4.1';
+const CACHE_NAME = 'playhead-cycles-v1.4.2';
 const CORE_ASSETS = [
   './',
   './index.html',
