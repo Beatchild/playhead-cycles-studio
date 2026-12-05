@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Playhead Cycles — Generative AV Studio</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Ultra-Clean 3-Zone Top Command Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="mark-beam"></span>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1>Playhead Cycles</h1>
+            <span class="studio-pill">STUDIO</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: 4-Module Iconic Switcher -->
+      <nav class="mode-dock" id="studioModeSelector" aria-label="Studio modules">
+        <button class="mode-btn active" data-mode="video">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4" width="20" height="16" rx="2.5" />
+            <line x1="15" y1="4" x2="15" y2="20" stroke="#ff2bd6" stroke-width="2.2" />
+          </svg>
+          <span>Video</span>
+        </button>
+        <button class="mode-btn" data-mode="artwork">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2.5" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="12" y1="3" x2="12" y2="21" stroke="#ff2bd6" stroke-width="2" />
+          </svg>
+          <span>Artwork</span>
+        </button>
+        <button class="mode-btn" data-mode="chess">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2.5" />
+            <path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke-opacity="0.45" />
+            <rect x="9" y="9" width="6" height="6" fill="#ff2bd6" stroke="none" />
+          </svg>
+          <span>Chess</span>
+        </button>
+        <button class="mode-btn" data-mode="metro">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="7" />
+            <line x1="2" y1="12" x2="22" y2="12" stroke="#ff2bd6" stroke-width="2.2" />
+          </svg>
+          <span>Metro</span>
+        </button>
+      </nav>
+
+      <!-- Right: Export & Audio Cluster -->
+      <div class="topbar-actions">
+        <button id="recordVideoBtn" class="btn btn-record" title="Start / Stop video + studio audio recording">
+          <span class="rec-dot"></span>
+          <span id="recordBtnLabel">Record</span>
+        </button>
+
+        <button id="recordLoopBtn" class="btn btn-ghost-pill" title="Record 1 perfect loop from 00:00 and auto-save">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="17 1 21 5 17 9" />
+            <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+            <polyline points="7 23 3 19 7 15" />
+            <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+          </svg>
+          <span>1x Loop</span>
+        </button>
+
+        <button id="exportWavBtn" class="btn btn-ghost-pill" title="Record / Export lossless 16-bit Stereo WAV audio">
+          <span class="wav-dot"></span>
+          <span id="wavBtnLabel">WAV</span>
+        </button>
+
+        <button id="exportMidiBtn" class="btn btn-ghost-pill" title="Export multi-track Standard MIDI (.mid) file">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13" />
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="16" r="3" />
+          </svg>
+          <span>MIDI</span>
+          <span id="midiCountBadge" class="badge">0</span>
+        </button>
+
+        <div class="v-sep"></div>
+
+        <button id="muteBtn" class="btn btn-icon" title="Mute / Unmute audio (M)" aria-label="Mute audio">
+          <svg id="volIconOn" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="volIconOff" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+
+        <button id="zenToggleBtn" class="btn btn-icon" title="Toggle Inspector Panel / Zen Mode (Z)" aria-label="Toggle inspector">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2.5" />
+            <line x1="15" y1="3" x2="15" y2="21" />
+          </svg>
+        </button>
+
+        <button id="helpBtn" class="btn btn-icon" title="Keyboard Shortcuts &amp; Tips (?)" aria-label="Shortcuts">
+          <span style="font-weight:700;font-size:13px;">?</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Full-Height Workstation -->
+    <main class="workspace">
+      <!-- Left / Center Cinema Stage Column -->
+      <section class="stage-column">
+        <!-- Contextual Stage Strip (Sources + Aspect) -->
+        <div class="stage-toolbar">
+          <div class="stage-toolbar-left">
+            <!-- Video Sources -->
+            <div class="segmented" id="sceneSelector" role="group" aria-label="Video demo scenes">
+              <button class="seg-btn active" data-scene="train">Train</button>
+              <button class="seg-btn" data-scene="motorway">Motorway</button>
+              <button class="seg-btn" data-scene="birds">Birds</button>
+              <button class="seg-btn" data-scene="waves">Waves</button>
+              <button class="seg-btn" data-scene="lava">Lava</button>
+            </div>
+
+            <!-- Artwork Sources -->
+            <div class="segmented hidden" id="artworkSelector" role="group" aria-label="Gallery artworks">
+              <button class="seg-btn active" data-art="inkSwirl">Ink Swirl</button>
+              <button class="seg-btn" data-art="cobalt">Cobalt Gesture</button>
+              <button class="seg-btn" data-art="albers">Albers Lines</button>
+            </div>
+
+            <!-- Chess Games -->
+            <div class="segmented hidden" id="chessSelector" role="group" aria-label="Chess games">
+              <button class="seg-btn active" data-game="firouzjaCarlsen">Firouzja – Carlsen</button>
+              <button class="seg-btn" data-game="talSacrifice">Tal – Larsen</button>
+              <button class="seg-btn" data-game="kasparovImmortal">Kasparov – Topalov</button>
+            </div>
+
+            <!-- Metro Cities -->
+            <div class="segmented hidden" id="metroSelector" role="group" aria-label="Metro networks">
+              <button class="seg-btn active" data-city="london">London Underground</button>
+              <button class="seg-btn" data-city="tbilisi">Tbilisi Metro</button>
+            </div>
+
+            <label class="btn btn-subtle file-btn" id="loadVideoLabel" title="Load local .mp4, .mov, or .webm video">
+              <input type="file" id="videoFileInput" accept="video/*" hidden />
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Upload Video</span>
+            </label>
+
+            <button id="youtubeBtn" class="btn btn-subtle btn-yt" title="Load any YouTube video URL or capture a YouTube tab">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+              </svg>
+              <span>YouTube</span>
+            </button>
+
+            <button id="phoneCamBtn" class="btn btn-subtle" title="Stream live camera wirelessly from your iPhone or Android (QR code)">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="2" width="12" height="20" rx="2.5" />
+                <line x1="11" y1="18" x2="13" y2="18" />
+              </svg>
+              <span>Phone</span>
+            </button>
+
+            <button id="webcamBtn" class="btn btn-subtle" title="Use live webcam feed">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 7l-7 5 7 5V7z" />
+                <rect x="1" y="5" width="15" height="14" rx="2" />
+              </svg>
+              <span>Webcam</span>
+            </button>
+
+            <label class="btn btn-subtle file-btn hidden" id="loadImageLabel" title="Load painting or photo (.png, .jpg, .webp)">
+              <input type="file" id="imageFileInput" accept="image/*" hidden />
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>Upload Artwork</span>
+            </label>
+          </div>
+
+          <div class="stage-toolbar-right">
+            <div class="segmented" id="aspectSelector" role="group" aria-label="Frame aspect ratio">
+              <button class="seg-btn active" data-aspect="16:9">16:9</button>
+              <button class="seg-btn" data-aspect="9:16">9:16</button>
+              <button class="seg-btn" data-aspect="1:1">1:1</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Darkroom Canvas Viewport -->
+        <div class="stage-viewport">
+          <div class="stage-ambient-glow" aria-hidden="true"></div>
+          <div id="stageContainer" class="stage-container aspect-16-9">
+            <canvas id="stageCanvas" width="960" height="540"></canvas>
+
+            <div id="dropOverlay" class="drop-overlay hidden">
+              <div class="drop-card">
+                <div class="drop-icon">＋</div>
+                <p>Drop video or artwork</p>
+                <span>Videos open in Video Mode · Images open in Artwork + DAW</span>
+              </div>
+            </div>
+
+            <div id="playHintOverlay" class="play-hint-overlay">
+              <button id="bigPlayBtn" class="big-play-btn" aria-label="Start playback and sound">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4" />
+                </svg>
+                <span>Start Studio</span>
+              </button>
+              <p class="hint-sub">Drag any playhead across the frame · Drop videos or paintings · Space to play</p>
+            </div>
+
+            <div id="recBanner" class="rec-banner hidden">
+              <span class="rec-dot pulse"></span>
+              <span id="recTimer">REC 00:00</span>
+            </div>
+
+            <div id="harmonyBadge" class="harmony-badge" title="Active harmonic root">
+              <span class="harmony-dot"></span>
+              <span id="harmonyText">C · Major</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Studio Transport Dock -->
+        <div class="transport-bar">
+          <div class="transport-controls">
+            <button id="playPauseBtn" class="btn btn-play" title="Play / Pause (Space)">
+              <svg id="playIcon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <rect x="6" y="4" width="4" height="16" />
+                <rect x="14" y="4" width="4" height="16" />
+              </svg>
+              <span id="playPauseLabel">Play</span>
+            </button>
+
+            <button id="restartBtn" class="btn btn-icon" title="Restart (00:00)">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="scrubber-wrap">
+            <span id="timeCurrent" class="timecode">00:00</span>
+            <input type="range" id="scrubber" class="fader scrubber-fader" min="0" max="1000" value="0" />
+            <span id="timeTotal" class="timecode">00:24</span>
+          </div>
+
+          <canvas id="spectrumCanvas" class="spectrum-canvas" width="124" height="26" title="Live audio spectrum"></canvas>
+
+          <div class="note-ticker" id="noteTicker" title="Recently triggered notes">
+            <span class="ticker-placeholder">Ready</span>
+          </div>
+        </div>
+
+        <video id="sourceVideo" playsinline loop crossorigin="anonymous" class="hidden"></video>
+        <img id="phoneStreamImg" crossorigin="anonymous" alt="" class="hidden" />
+      </section>
+
+      <!-- Right Precision Inspector (2 Clean Tabs: Compose | Sound & FX) -->
+      <aside class="sidebar" id="inspectorSidebar">
+        <div class="inspector-tabs" id="inspectorTabBar">
+          <button class="itab active" data-itab="compose">Compose</button>
+          <button class="itab" data-itab="sound">Sound &amp; FX</button>
+        </div>
+
+        <div class="inspector-scroll">
+          <!-- TAB 1: COMPOSE (Mode-specific controls) -->
+          <div id="itabCompose" class="itab-pane">
+            <!-- 1. VIDEO MODE -->
+            <div id="videoPanels" class="mode-panels">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Presets &amp; Patches</h2>
+                  <span id="sourceTag" class="status-chip">Train Demo</span>
+                </div>
+                <div class="preset-grid" id="presetGrid">
+                  <button class="preset-btn active" data-preset="classic">Classic Cycle</button>
+                  <button class="preset-btn" data-preset="polyrhythm">Polyrhythm Duo</button>
+                  <button class="preset-btn" data-preset="crosshair">Crosshair</button>
+                  <button class="preset-btn" data-preset="nightTraffic">Night Traffic</button>
+                </div>
+                <div class="patch-actions">
+                  <button id="inspireBtn" class="btn-mini inspire" title="Generate a curated creative combination">✦ Inspire Me</button>
+                  <button id="savePatchBtn" class="btn-mini" title="Save current studio patch to browser">Save Patch</button>
+                  <button id="loadPatchBtn" class="btn-mini" title="Restore saved studio patch">Load Patch</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Playheads</h2>
+                  <button id="addPlayheadBtn" class="btn-mini">+ Add Line</button>
+                </div>
+
+                <div class="playhead-tabs" id="playheadTabs"></div>
+
+                <div class="ph-header-actions">
+                  <div class="segmented compact" id="orientSelector">
+                    <button class="seg-btn active" data-angle="0" data-shape="line">Vert</button>
+                    <button class="seg-btn" data-angle="90" data-shape="line">Horiz</button>
+                    <button class="seg-btn" data-angle="32" data-shape="line">Angle</button>
+                    <button class="seg-btn" data-angle="0" data-shape="radar">Radar</button>
+                  </div>
+                  <div class="ph-mini-btns">
+                    <button id="phMuteBtn" class="btn-mini">Mute</button>
+                    <button id="phRemoveBtn" class="btn-mini danger" title="Remove playhead">✕</button>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="slider-group">
+                    <div class="control-row">
+                      <label for="phPosXSlider">Pos X</label>
+                      <span id="phPosXVal" class="val">70%</span>
+                    </div>
+                    <input type="range" id="phPosXSlider" class="fader" min="2" max="98" step="0.5" value="70" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="control-row">
+                      <label for="phPosYSlider">Pos Y</label>
+                      <span id="phPosYVal" class="val">50%</span>
+                    </div>
+                    <input type="range" id="phPosYSlider" class="fader" min="2" max="98" step="0.5" value="50" />
+                  </div>
+                </div>
+
+                <div class="slider-group">
+                  <div class="control-row">
+                    <label for="phAngleSlider">Angle</label>
+                    <span id="phAngleVal" class="val">0°</span>
+                  </div>
+                  <input type="range" id="phAngleSlider" class="fader" min="-90" max="90" step="1" value="0" />
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="phVoiceSelect">Instrument</label>
+                    <select id="phVoiceSelect">
+                      <optgroup label="Keys &amp; Bells (Real Samples)">
+                        <option value="feltPiano">Grand Piano</option>
+                        <option value="celesta">Celesta</option>
+                        <option value="glockenspiel">Glockenspiel</option>
+                        <option value="rhodes">Fender Rhodes</option>
+                        <option value="marimba">Rosewood Marimba</option>
+                        <option value="kalimba">Thumb Kalimba</option>
+                      </optgroup>
+                      <optgroup label="Strings &amp; Plucks (Real Samples)">
+                        <option value="harp">Concert Harp</option>
+                        <option value="analogPluck">Nylon Guitar</option>
+                        <option value="koto">Japanese Koto</option>
+                        <option value="cello">Bowed Cello</option>
+                      </optgroup>
+                      <optgroup label="Choir, Brass &amp; Bass (Real Samples)">
+                        <option value="tapeChoir">Choir Aahs</option>
+                        <option value="warmBrass">French Horn</option>
+                        <option value="subBass">Moog Synth Bass</option>
+                        <option value="percussion">Studio Woodblock</option>
+                        <option value="customSample">Custom Sample</option>
+                      </optgroup>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="phOctaveSelect">Register</label>
+                    <select id="phOctaveSelect">
+                      <option value="-1">-1 Octave</option>
+                      <option value="0" selected>0 Center</option>
+                      <option value="1">+1 Octave</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="phModeSelect">Detection</label>
+                    <select id="phModeSelect">
+                      <option value="motion">Motion &amp; Edges</option>
+                      <option value="dark">Dark Silhouettes</option>
+                      <option value="bright">Bright Highlights</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Beam Color</label>
+                    <div class="swatches" id="phColorSwatches">
+                      <button class="swatch active" data-color="#ff2bd6" style="--sw:#ff2bd6"></button>
+                      <button class="swatch" data-color="#00e5ff" style="--sw:#00e5ff"></button>
+                      <button class="swatch" data-color="#ffb800" style="--sw:#ffb800"></button>
+                      <button class="swatch" data-color="#58ff7a" style="--sw:#58ff7a"></button>
+                      <button class="swatch" data-color="#ffffff" style="--sw:#ffffff"></button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="slider-group">
+                    <div class="control-row">
+                      <label for="phSensitivitySlider">Sensitivity</label>
+                      <span id="phSensitivityVal" class="val">56%</span>
+                    </div>
+                    <input type="range" id="phSensitivitySlider" class="fader" min="5" max="98" value="56" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="control-row">
+                      <label for="phCooldownSlider">Cooldown</label>
+                      <span id="phCooldownVal" class="val">240 ms</span>
+                    </div>
+                    <input type="range" id="phCooldownSlider" class="fader" min="80" max="650" step="10" value="240" />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="slider-group">
+                    <div class="control-row">
+                      <label for="phBandsSlider">Pitch Bands</label>
+                      <span id="phBandsVal" class="val">10</span>
+                    </div>
+                    <input type="range" id="phBandsSlider" class="fader" min="4" max="16" step="1" value="10" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="control-row">
+                      <label for="phWidthSlider">Beam Width</label>
+                      <span id="phWidthVal" class="val">5 px</span>
+                    </div>
+                    <input type="range" id="phWidthSlider" class="fader" min="2" max="14" step="1" value="5" />
+                  </div>
+                </div>
+
+                <label class="switch-row">
+                  <span>Docked Ableton MIDI Strip</span>
+                  <input type="checkbox" id="dockedDawToggle" class="switch-input" />
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 2. ARTWORK + DAW MODE -->
+            <div id="artworkPanels" class="mode-panels hidden">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Artwork + DAW</h2>
+                  <span id="artSourceTag" class="status-chip">Ink Swirl</span>
+                </div>
+
+                <div class="grid-2">
+                  <div class="slider-group">
+                    <div class="control-row">
+                      <label for="artDurationSlider">Sweep Time</label>
+                      <span id="artDurationVal" class="val">16 s</span>
+                    </div>
+                    <input type="range" id="artDurationSlider" class="fader" min="8" max="32" step="1" value="16" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="control-row">
+                      <label for="artDensitySlider">Density</label>
+                      <span id="artDensityVal" class="val">65%</span>
+                    </div>
+                    <input type="range" id="artDensitySlider" class="fader" min="20" max="100" step="5" value="65" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Clip Color Palette</label>
+                  <div class="segmented compact full" id="clipThemeSelector">
+                    <button class="seg-btn active" data-theme="pink">Ableton Pink</button>
+                    <button class="seg-btn" data-theme="lavender">Lavender</button>
+                    <button class="seg-btn" data-theme="cyan">Cyan</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Sound Ensemble</label>
+                  <div class="segmented compact full" id="artEnsembleSelector">
+                    <button class="seg-btn active" data-ens="chamber">Chamber</button>
+                    <button class="seg-btn" data-ens="ethereal">Bells &amp; Choir</button>
+                    <button class="seg-btn" data-ens="koto">Zen Koto</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>7-Track Arrangement Mixer</label>
+                  <div class="track-mixer" id="artTrackMixer"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. CHESS MODE -->
+            <div id="chessPanels" class="mode-panels hidden">
+              <div class="card">
+                <div class="card-header">
+                  <h2>The Music Of Chess</h2>
+                  <span class="status-chip">Eb / G Jazz</span>
+                </div>
+
+                <div class="slider-group">
+                  <div class="control-row">
+                    <label for="chessSpeedSlider">Playback Speed</label>
+                    <span id="chessSpeedVal" class="val">1.0x</span>
+                  </div>
+                  <input type="range" id="chessSpeedSlider" class="fader" min="0.5" max="2.0" step="0.1" value="1.0" />
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="chessWhiteVoice">White Voice</label>
+                    <select id="chessWhiteVoice">
+                      <option value="feltPiano" selected>Felt Piano</option>
+                      <option value="celesta">Celesta</option>
+                      <option value="harp">Concert Harp</option>
+                      <option value="rhodes">Warm Rhodes</option>
+                      <option value="koto">Plucked Koto</option>
+                      <option value="tapeChoir">Tape Choir</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="chessBlackVoice">Black Voice</label>
+                    <select id="chessBlackVoice">
+                      <option value="rhodes" selected>Warm Rhodes</option>
+                      <option value="cello">Bowed Cello</option>
+                      <option value="warmBrass">Flugelhorn</option>
+                      <option value="kalimba">Thumb Kalimba</option>
+                      <option value="feltPiano">Felt Piano</option>
+                      <option value="subBass">Moog Sub Bass</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="chess-rules-box">
+                  <div><strong>White (Eb Maj):</strong> R maj7 · N min9 · B min7 · Q maj7#11 · K 7#9#13</div>
+                  <div><strong>Black (G Maj):</strong> Same chords in G · Captures add #13 · Upward inversions</div>
+                </div>
+
+                <div class="field">
+                  <label for="pgnInput">Paste Chess.com / Lichess PGN</label>
+                  <textarea id="pgnInput" class="pgn-input" rows="4" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ..."></textarea>
+                  <button id="loadPgnBtn" class="btn btn-subtle full-width">Load Custom PGN</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. METRO MODE -->
+            <div id="metroPanels" class="mode-panels hidden">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Underground Network</h2>
+                  <span id="metroCityTag" class="status-chip">London</span>
+                </div>
+
+                <div class="slider-group">
+                  <div class="control-row">
+                    <label for="metroSpeedSlider">Time-Lapse Speed</label>
+                    <span id="metroSpeedVal" class="val">4x</span>
+                  </div>
+                  <input type="range" id="metroSpeedSlider" class="fader" min="1" max="8" step="1" value="4" />
+                </div>
+
+                <div class="field">
+                  <label>Transit Line Mixer</label>
+                  <div class="track-mixer scrollable" id="metroLineMixer"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: SOUND, RHYTHM, MIDI & VISUAL FX -->
+          <div id="itabSound" class="itab-pane hidden">
+            <div class="card">
+              <div class="card-header">
+                <h2>Harmony &amp; Rhythm</h2>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="scaleSelect">Scale</label>
+                  <select id="scaleSelect">
+                    <option value="major9" selected>Major 9th</option>
+                    <option value="minor9">Minor 9th</option>
+                    <option value="pentatonicMajor">Major Pentatonic</option>
+                    <option value="pentatonicMinor">Minor Pentatonic</option>
+                    <option value="lydian">Lydian (Dreamy)</option>
+                    <option value="dorian">Dorian (Warm)</option>
+                    <option value="hirajoshi">Hirajoshi</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="rootSelect">Root &amp; Oct</label>
+                  <div class="inline-selects">
+                    <select id="rootSelect">
+                      <option value="0" selected>C</option>
+                      <option value="2">D</option>
+                      <option value="3">Eb</option>
+                      <option value="4">E</option>
+                      <option value="5">F</option>
+                      <option value="7">G</option>
+                      <option value="9">A</option>
+                      <option value="10">Bb</option>
+                    </select>
+                    <select id="octaveSelect">
+                      <option value="2">2</option>
+                      <option value="3" selected>3</option>
+                      <option value="4">4</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="quantizeSelect">Quantize</label>
+                  <select id="quantizeSelect">
+                    <option value="off" selected>Off (Organic)</option>
+                    <option value="16">1/16 Grid</option>
+                    <option value="8">1/8 Grid</option>
+                    <option value="4">1/4 Pulse</option>
+                  </select>
+                </div>
+                <div class="slider-group">
+                  <div class="control-row">
+                    <label for="bpmSlider">Tempo</label>
+                    <div class="bpm-meta">
+                      <span id="bpmVal" class="val">116 BPM</span>
+                      <button id="tapTempoBtn" class="btn-tap" title="Tap rhythmically to set tempo">Tap</button>
+                    </div>
+                  </div>
+                  <input type="range" id="bpmSlider" class="fader" min="65" max="155" value="116" />
+                </div>
+              </div>
+
+              <label class="switch-row">
+                <span>Ambient Sky Drone</span>
+                <input type="checkbox" id="droneToggle" class="switch-input" />
+                <span class="switch-track"></span>
+              </label>
+
+              <label class="switch-row">
+                <span>Harmonic Chord Drift</span>
+                <input type="checkbox" id="driftToggle" class="switch-input" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Space, Mix &amp; I/O</h2>
+              </div>
+
+              <div class="grid-2">
+                <div class="slider-group">
+                  <div class="control-row">
+                    <label for="reverbSlider">Hall Reverb</label>
+                    <span id="reverbVal" class="val">28%</span>
+                  </div>
+                  <input type="range" id="reverbSlider" class="fader" min="0" max="100" value="28" />
+                </div>
+                <div class="slider-group">
+                  <div class="control-row">
+                    <label for="delaySlider">Tape Delay</label>
+                    <span id="delayVal" class="val">14%</span>
+                  </div>
+                  <input type="range" id="delaySlider" class="fader" min="0" max="80" value="14" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="slider-group">
+                  <div class="control-row">
+                    <label for="volumeSlider">Master Vol</label>
+                    <span id="volumeVal" class="val">85%</span>
+                  </div>
+                  <input type="range" id="volumeSlider" class="fader" min="0" max="100" value="85" />
+                </div>
+                <div class="slider-group">
+                  <div class="control-row">
+                    <label for="videoAudioSlider">Video Audio</label>
+                    <span id="videoAudioVal" class="val">0%</span>
+                  </div>
+                  <input type="range" id="videoAudioSlider" class="fader" min="0" max="100" value="0" />
+                </div>
+              </div>
+
+              <div class="slider-group">
+                <div class="control-row">
+                  <label for="tapeAirSlider">Tape Air &amp; Warmth</label>
+                  <span id="tapeAirVal" class="val">8%</span>
+                </div>
+                <input type="range" id="tapeAirSlider" class="fader" min="0" max="100" value="8" />
+              </div>
+
+              <div class="io-row">
+                <label class="btn btn-subtle sample-btn">
+                  <input type="file" id="sampleFileInput" accept="audio/*" hidden />
+                  Custom Sample
+                </label>
+                <span id="sampleStatus" class="sample-status">None loaded</span>
+              </div>
+
+              <div class="io-row">
+                <button id="connectWebMidiBtn" class="btn btn-subtle sample-btn">Live MIDI Out</button>
+                <select id="webMidiPortSelect" class="midi-port-select" disabled>
+                  <option value="">Not connected</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Visual Output</h2>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="filmGradeSelect">Film Grade</label>
+                  <select id="filmGradeSelect">
+                    <option value="natural" selected>Natural</option>
+                    <option value="kodak">Kodak Warm</option>
+                    <option value="mono">Monochrome Film</option>
+                    <option value="nordic">Cool Nordic</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="galleryTitleInput">Gallery Title</label>
+                  <input type="text" id="galleryTitleInput" class="text-input" placeholder="Cycle 01 · Tbilisi" maxlength="38" />
+                </div>
+              </div>
+
+              <label class="switch-row">
+                <span>Live Trigger HUD</span>
+                <input type="checkbox" id="hudToggle" class="switch-input" checked />
+                <span class="switch-track"></span>
+              </label>
+
+              <label class="switch-row">
+                <span>Optical Beam Glow Pulse</span>
+                <input type="checkbox" id="beamPulseToggle" class="switch-input" checked />
+                <span class="switch-track"></span>
+              </label>
+
+              <label class="switch-row">
+                <span>Clean Reel Mode on Record</span>
+                <input type="checkbox" id="cleanRecordToggle" class="switch-input" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Phone Cam Wireless QR & Camera Picker Modal -->
+    <div id="phoneModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Phone Camera Live">
+      <div class="modal-card phone-modal-card">
+        <div class="modal-header">
+          <h3>Phone Camera Live (Wi-Fi / USB)</h3>
+          <button id="closePhoneModalBtn" class="btn-mini">✕</button>
+        </div>
+
+        <div class="phone-qr-layout" id="phoneQrSection">
+          <div class="qr-frame">
+            <img id="phoneQrImg" alt="Scan QR with your phone camera" />
+          </div>
+          <div class="phone-info">
+            <span id="phoneConnBadge" class="status-chip">Waiting for phone…</span>
+            <div class="field">
+              <label for="phoneIfaceSelect">Wi-Fi Network Address</label>
+              <select id="phoneIfaceSelect"></select>
+            </div>
+            <div id="phoneUrlText" class="phone-url-code">https://…:8766/phone</div>
+            <p class="phone-steps">
+              1. Connect phone to the <strong>same Wi-Fi</strong><br />
+              2. Scan QR → tap <strong>Advanced → Proceed</strong> once<br />
+              3. Tap <strong>Start Live Camera</strong> on phone
+            </p>
+          </div>
+        </div>
+
+        <div class="phone-usb-box">
+          <div class="field">
+            <label for="cameraDeviceSelect">Live Device Camera (Rear / Front / USB / Continuity)</label>
+            <div class="io-row">
+              <button id="useRearCamBtn" class="btn btn-play" style="flex:1;height:31px;font-size:12px;">Rear Camera</button>
+              <button id="useFrontCamBtn" class="btn btn-subtle" style="flex:1;height:31px;">Front Camera</button>
+            </div>
+            <div class="io-row" style="margin-top:6px;">
+              <select id="cameraDeviceSelect">
+                <option value="">Default Camera</option>
+              </select>
+              <button id="useSelectedCamBtn" class="btn btn-subtle">Use Cam</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- YouTube Video Loader Modal -->
+    <div id="youtubeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Load YouTube Video">
+      <div class="modal-card yt-modal-card">
+        <div class="modal-header">
+          <div class="yt-modal-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="#ff334b">
+              <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+            </svg>
+            <h3>Load YouTube Video</h3>
+          </div>
+          <button id="closeYoutubeModalBtn" class="btn-mini">✕</button>
+        </div>
+
+        <div class="field">
+          <label for="ytUrlInput">Paste any YouTube URL (watch, youtu.be, shorts, live)</label>
+          <input type="url" id="ytUrlInput" class="text-input yt-url-input" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" />
+        </div>
+
+        <div id="ytPreviewBox" class="yt-preview hidden">
+          <img id="ytThumbImg" alt="YouTube video preview" />
+          <div class="yt-preview-meta">
+            <span id="ytIdBadge" class="status-chip">ID</span>
+            <span class="yt-ready-text">Ready to stream into Playhead</span>
+          </div>
+        </div>
+
+        <div class="yt-quick-picks">
+          <span class="yt-picks-label">Quick Test Links:</span>
+          <div class="yt-pick-btns" id="ytQuickPicks">
+            <button class="btn-mini" data-yt="https://www.youtube.com/watch?v=ADt_RisXY0U">Swiss Train 4K</button>
+            <button class="btn-mini" data-yt="https://www.youtube.com/watch?v=WHPEKLQID4U">Ocean Waves 4K</button>
+            <button class="btn-mini" data-yt="https://www.youtube.com/watch?v=21X5lGlDOfg">Earth From Space</button>
+          </div>
+        </div>
+
+        <label class="switch-row">
+          <span>Use full YouTube watch page (if embed is restricted)</span>
+          <input type="checkbox" id="ytWatchPageToggle" class="switch-input" />
+          <span class="switch-track"></span>
+        </label>
+
+        <div class="yt-modal-actions">
+          <button id="ytStartCaptureBtn" class="btn btn-play full-width">Load &amp; Stream YouTube</button>
+          <button id="ytCaptureAnyTabBtn" class="btn btn-subtle full-width" title="Capture an already-open YouTube tab or window directly">
+            Or Capture Already-Open Tab / Window
+          </button>
+        </div>
+
+        <p class="modal-tip" id="ytHelperTip">
+          Opens a clean YouTube player and streams its live 60 FPS video frames straight through your Playhead Cycles playheads (works on 4K videos &amp; livestreams with zero download wait).
+        </p>
+      </div>
+    </div>
+
+    <!-- Shortcuts & Quick Guide Modal -->
+    <div id="shortcutsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Keyboard Shortcuts &amp; Studio Tips</h3>
+          <button id="closeShortcutsBtn" class="btn-mini">✕</button>
+        </div>
+        <div class="shortcut-list">
+          <div class="sc-row"><span>Play / Pause</span><kbd>Space</kbd></div>
+          <div class="sc-row"><span>Switch Studio Modes</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></span></div>
+          <div class="sc-row"><span>Start / Stop Video Record</span><kbd>R</kbd></div>
+          <div class="sc-row"><span>Mute / Unmute Audio</span><kbd>M</kbd></div>
+          <div class="sc-row"><span>Zen Fullstage Mode</span><kbd>Z</kbd></div>
+          <div class="sc-row"><span>Shortcuts Guide</span><kbd>?</kbd></div>
+        </div>
+        <p class="modal-tip">
+          Drag any playhead directly on the canvas • Click any pink/grey clip in <strong>Artwork + DAW</strong> to mute that clip • Drag &amp; drop local videos or paintings straight onto the stage.
+        </p>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="midi.js"></script>
+  <script src="webmidi.js"></script>
+  <script src="audio.js"></script>
+  <script src="demo-scene.js"></script>
+  <script src="analyzer.js"></script>
+  <script src="artwork-mode.js"></script>
+  <script src="chess-mode.js"></script>
+  <script src="metro-mode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
